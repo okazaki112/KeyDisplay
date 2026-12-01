@@ -1,0 +1,48 @@
+name: Bug 反馈
+description: 报告可复现的问题
+title: "[Bug] "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: 请尽量提供可复现步骤，便于定位。
+  - type: input
+    id: version
+    attributes:
+      label: 版本
+      description: 例如 1.0.11
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: 运行环境
+      description: Windows 版本 / .NET 版本 / 显示器缩放
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤
+      description: 1. … 2. … 3. …
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 期望行为
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: 实际行为
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: 日志（可选）
+      description: '%LOCALAPPDATA%\KeyDisplay\logs\selflog.txt'
+    validations:
+      required: false

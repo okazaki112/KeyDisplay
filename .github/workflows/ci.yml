@@ -1,0 +1,55 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Read version
+        id: version
+        shell: pwsh
+        run: |
+          $csproj = 'src/KeyDisplay.App/KeyDisplay.App.csproj'
+          if ((Get-Content $csproj -Raw) -notmatch '<Version>([^<]+)</Version>') { throw '无法读取版本号' }
+          $ver = $Matches[1].Trim()
+          "version=$ver" >> $env:GITHUB_OUTPUT
+
+      - name: Restore
+        run: dotnet restore KeyDisplay.slnx
+
+      - name: Build
+        run: dotnet build KeyDisplay.slnx -c Release --no-restore
+
+      - name: Test
+        run: dotnet test tests/KeyDisplay.Core.Tests/KeyDisplay.Core.Tests.csproj -c Release --no-build --no-restore
+
+      - name: Publish portable
+        shell: pwsh
+        run: |
+          dotnet publish src/KeyDisplay.App -c Release -r win-x64 --self-contained false `
+            -p:Version=${{ steps.version.outputs.version }} -p:DebugType=none `
+            -o artifacts/KeyDisplay --nologo
+
+      - name: Upload portable artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: KeyDisplay-${{ steps.version.outputs.version }}-portable
+          path: artifacts/KeyDisplay/**
+          if-no-files-found: error

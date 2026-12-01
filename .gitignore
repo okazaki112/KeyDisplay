@@ -1,0 +1,39 @@
+# 构建产物
+bin/
+obj/
+publish/
+artifacts/
+installer/
+build-KeyDisplay/
+.nsis-toolchain/
+scratch/
+*.exe
+*.pdb
+
+# 取证截图
+build/*.png
+
+# IDE
+.vs/
+.vscode/
+*.user
+*.suo
+
+# 会话临时件（task-plan 三件套不入库）
+task-plan/
+.loomy-attachments/
+
+# 系统文件
+Thumbs.db
+Desktop.ini
+
+# 发布产物与本地工具（发布包走 GitHub Releases）
+发布版/
+*.dll
+*.zip
+
+# 本地工作数据（不进公开仓库）
+.workbuddy/
+qa/
+task-plan/
+.nsis-toolchain/

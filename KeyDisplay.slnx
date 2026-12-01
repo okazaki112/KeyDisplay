@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/KeyDisplay.App/KeyDisplay.App.csproj" />
+    <Project Path="src/KeyDisplay.Core/KeyDisplay.Core.csproj" />
+    <Project Path="src/KeyDisplay.Infrastructure/KeyDisplay.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/KeyDisplay.Core.Tests/KeyDisplay.Core.Tests.csproj" />
+  </Folder>
+</Solution>

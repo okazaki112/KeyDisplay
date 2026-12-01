@@ -1,0 +1,22 @@
+<Window x:Class="KeyDisplay.App.OverlayWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="KeyDisplay-Overlay"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        ShowInTaskbar="False" ShowActivated="False" Topmost="True"
+        Focusable="False" IsHitTestVisible="False" ResizeMode="NoResize"
+        WindowStartupLocation="Manual">
+    <!-- 覆盖整屏：特效画布绝对定位；内容栈按九宫格锚点摆放 -->
+    <Grid x:Name="RootGrid">
+        <Canvas x:Name="RippleCanvas" Background="{x:Null}"/>
+        <Canvas x:Name="FollowCanvas" Background="{x:Null}"/>
+        <Border x:Name="ContentStackHost">
+            <StackPanel x:Name="ContentStack">
+                <WrapPanel x:Name="BadgePanel" Orientation="Horizontal"
+                           HorizontalAlignment="Center" Margin="0,0,0,8"/>
+            </StackPanel>
+        </Border>
+        <!-- 键盘视图独立定位：不与徽章共享锚点/边距/缩放 -->
+        <Border x:Name="MapHost" Visibility="Collapsed" Margin="0,0,0,10"/>
+    </Grid>
+</Window>

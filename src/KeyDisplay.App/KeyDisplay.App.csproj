@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <LangVersion>latest</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <RootNamespace>KeyDisplay.App</RootNamespace>
+    <AssemblyName>KeyDisplay</AssemblyName>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <!-- 版本号单一事实源：仅此处维护，installer/README 由构建脚本读取 -->
+    <Version>1.0.11</Version>
+    <AssemblyTitle>键显 KeyDisplay</AssemblyTitle>
+    <Product>键显 KeyDisplay</Product>
+    <Description>实时键鼠输入可视化覆盖层</Description>
+    <Company>okazaki</Company>
+    <Copyright>Copyright © 2026</Copyright>
+    <ApplicationIcon Condition="Exists('app.ico')">app.ico</ApplicationIcon>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\KeyDisplay.Core\KeyDisplay.Core.csproj" />
+    <ProjectReference Include="..\KeyDisplay.Infrastructure\KeyDisplay.Infrastructure.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- 运行期托盘图标读取源（LoadImage），随输出拷贝 -->
+    <Content Include="app.ico" Condition="Exists('app.ico')">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+
+</Project>

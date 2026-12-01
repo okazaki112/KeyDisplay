@@ -1,0 +1,18 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks><!-- LibraryImport 源生成器要求 -->
+    <UseWindowsForms>true</UseWindowsForms><!-- 托盘走 NotifyIcon 成熟实现（同 Desktop 共享框架，零部署增量） -->
+    <RootNamespace>KeyDisplay.Infrastructure</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\KeyDisplay.Core\KeyDisplay.Core.csproj" />
+  </ItemGroup>
+
+</Project>

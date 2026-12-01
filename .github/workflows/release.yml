@@ -1,0 +1,79 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Read version
+        id: version
+        shell: pwsh
+        run: |
+          $csproj = 'src/KeyDisplay.App/KeyDisplay.App.csproj'
+          if ((Get-Content $csproj -Raw) -notmatch '<Version>([^<]+)</Version>') { throw '无法读取版本号' }
+          $ver = $Matches[1].Trim()
+          if ($env:GITHUB_REF_TYPE -eq 'tag' -and "$env:GITHUB_REF_NAME".TrimStart('v') -ne $ver) {
+            throw "Tag $env:GITHUB_REF_NAME 与 csproj 版本 $ver 不一致"
+          }
+          "version=$ver" >> $env:GITHUB_OUTPUT
+          "ver4=$ver.0" >> $env:GITHUB_OUTPUT
+
+      - name: Install NSIS
+        shell: pwsh
+        run: |
+          choco install nsis --no-progress -y
+          $nsisDir = 'C:\Program Files (x86)\NSIS'
+          if (-not (Test-Path (Join-Path $nsisDir 'makensis.exe'))) { throw 'NSIS 安装后未找到 makensis.exe' }
+          # 写入 GITHUB_PATH，后续步骤才能找到 makensis
+          Add-Content -Path $env:GITHUB_PATH -Value $nsisDir
+          $env:Path += ";$nsisDir"
+          if (-not (Get-Command makensis -ErrorAction SilentlyContinue)) { throw 'makensis 不在 PATH 中' }
+
+      - name: Build release packages
+        shell: pwsh
+        run: pwsh -File build/publish-release.ps1
+
+      - name: Zip portable build
+        shell: pwsh
+        run: |
+          $root = $env:root
+          $ver = '${{ steps.version.outputs.version }}'
+          $src = Join-Path $root "发布版\KeyDisplay-$ver"
+          if (-not (Test-Path $src)) { throw "免安装产物缺失: $src" }
+          Compress-Archive -Path (Join-Path $src '*') -DestinationPath (Join-Path $root "发布版\KeyDisplay-$ver-portable.zip") -Force
+        env:
+          root: ${{ github.workspace }}
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: KeyDisplay-${{ steps.version.outputs.version }}
+          path: |
+            发布版/**
+          if-no-files-found: error
+
+      - name: Create GitHub Release
+        if: github.ref_type == 'tag'
+        uses: softprops/action-gh-release@v2
+        with:
+          name: KeyDisplay v${{ steps.version.outputs.version }}
+          generate_release_notes: true
+          files: |
+            发布版/KeyDisplay-${{ steps.version.outputs.version }}-portable.zip
+            发布版/KeyDisplay-${{ steps.version.outputs.version }}.0-setup/KeyDisplay-${{ steps.version.outputs.version }}.0-setup.exe

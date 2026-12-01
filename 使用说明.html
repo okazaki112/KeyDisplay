@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>键显 KeyDisplay · 使用说明</title>
+<style>
+  :root{
+    --accent:#E8590C; --accent-deep:#C64A08; --accent-soft:#FFF1E6;
+    --ink:#1E2430; --ink-2:#5A6270; --bg:#F5F6F8; --card:#FFFFFF;
+    --line:#E3E6EB; --ok:#2B8A3E; --radius:14px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth;scroll-padding-top:76px}
+  body{
+    font-family:"Microsoft YaHei UI","Microsoft YaHei","PingFang SC",sans-serif;
+    background:var(--bg); color:var(--ink);
+    font-size:17px; line-height:1.75;
+  }
+  .wrap{max-width:920px;margin:0 auto;padding:0 24px}
+
+  /* ── 顶部导航 ── */
+  nav{
+    position:sticky;top:0;z-index:9;background:rgba(245,246,248,.92);
+    backdrop-filter:blur(8px);border-bottom:1px solid var(--line);
+  }
+  nav .wrap{display:flex;align-items:center;gap:8px;padding:12px 24px;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:bold;font-size:18px;margin-right:8px}
+  .keycap{
+    display:inline-flex;align-items:center;justify-content:center;
+    background:var(--accent);color:#fff;font-weight:700;border-radius:8px;
+    padding:4px 10px;font-size:14px;box-shadow:0 2px 0 var(--accent-deep);
+  }
+  nav a{
+    color:var(--ink-2);text-decoration:none;font-size:15px;
+    padding:5px 12px;border-radius:999px;white-space:nowrap;
+  }
+  nav a:hover{background:var(--accent-soft);color:var(--accent-deep)}
+
+  /* ── Hero ── */
+  header{padding:56px 0 44px;background:linear-gradient(180deg,#FFF7F0 0%,var(--bg) 100%)}
+  h1{font-size:40px;line-height:1.3;letter-spacing:1px}
+  .sub{color:var(--ink-2);font-size:19px;margin-top:10px;max-width:640px}
+  .demo-badges{display:flex;gap:10px;margin-top:28px;flex-wrap:wrap}
+  .badge{
+    display:inline-flex;align-items:center;gap:8px;
+    background:#141821;border:1px solid rgba(255,255,255,.3);border-radius:10px;
+    padding:10px 16px;font-size:20px;font-weight:600;color:#E8EDF7;
+  }
+  .badge .mod{background:#2F6BFF;color:#fff;border-radius:7px;padding:2px 10px;font-size:18px}
+  .scenes{display:flex;gap:12px;margin-top:26px;flex-wrap:wrap}
+  .chip{
+    background:var(--card);border:1px solid var(--line);border-radius:999px;
+    padding:7px 18px;font-size:16px;color:var(--ink-2);
+  }
+  .chip b{color:var(--accent)}
+
+  /* ── 章节 ── */
+  section{padding:44px 0 8px}
+  h2{font-size:28px;display:flex;align-items:baseline;gap:12px;margin-bottom:8px}
+  h2 .no{color:var(--accent);font-size:18px;font-weight:700}
+  .lead{color:var(--ink-2);font-size:17px;margin-bottom:22px}
+  .grid{display:grid;gap:16px}
+  .g2{grid-template-columns:1fr 1fr}
+  .g3{grid-template-columns:1fr 1fr 1fr}
+  @media (max-width:760px){.g2,.g3{grid-template-columns:1fr}}
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:22px 24px;
+  }
+  .card h3{font-size:19px;margin-bottom:8px}
+  .card p{color:var(--ink-2);font-size:16px}
+
+  /* 步骤编号 */
+  .steps{counter-reset:s;display:grid;gap:14px}
+  .step{display:flex;gap:16px;align-items:flex-start}
+  .step::before{
+    counter-increment:s;content:counter(s);flex:0 0 40px;height:40px;
+    background:var(--accent);color:#fff;border-radius:12px;
+    display:flex;align-items:center;justify-content:center;font-weight:700;font-size:19px;
+  }
+  .step b{font-size:18px}
+  .step p{color:var(--ink-2);font-size:16px;margin-top:2px}
+
+  /* 键盘示意 */
+  .kb{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px;max-width:420px}
+  .key{
+    min-width:44px;height:40px;border-radius:8px;background:#EDF0F4;
+    border:1px solid var(--line);display:flex;align-items:center;justify-content:center;
+    font-size:14px;color:var(--ink-2);padding:0 8px;
+  }
+  .key.hot{background:#2F6BFF;color:#fff;border-color:#2F6BFF;font-weight:700}
+  .key.hot2{background:#141821;color:#fff;border-color:#141821;font-weight:700}
+
+  /* 九宫格示意 */
+  .anchor{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px;max-width:300px}
+  .anchor span{
+    height:44px;border-radius:9px;background:#EDF0F4;border:1px solid var(--line);
+    display:flex;align-items:center;justify-content:center;font-size:14px;color:var(--ink-2);
+  }
+  .anchor .here{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
+
+  /* 托盘示意 */
+  .taskbar{
+    margin-top:14px;background:#1E2430;border-radius:12px;padding:12px 16px;
+    display:flex;align-items:center;gap:14px;color:#E8EDF7;font-size:16px;
+  }
+  .taskbar .keycap{box-shadow:none}
+  .taskbar .dots{margin-left:auto;color:#8B93A2;font-size:14px}
+
+  /* 预设色板 */
+  .presets{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:6px}
+  @media (max-width:760px){.presets{grid-template-columns:repeat(2,1fr)}}
+  .pset{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+  .pset .name{font-weight:700;font-size:16px;margin-bottom:2px}
+  .pset .dir{color:var(--ink-2);font-size:14px;margin-bottom:10px}
+  .pset .swatches{display:flex;gap:6px}
+  .sw{width:34px;height:26px;border-radius:6px;border:1px solid var(--line)}
+
+  /* 隐私大卡 */
+  .privacy{
+    background:linear-gradient(135deg,#FFF3E9,#FFE9D6);border:1px solid #FFD8B8;
+    border-radius:18px;padding:30px 32px;margin-top:6px;
+  }
+  .privacy h3{font-size:22px;margin-bottom:10px}
+  .privacy li{margin:8px 0 8px 22px;font-size:17px}
+  .privacy .tick{color:var(--ok);font-weight:700}
+
+  /* FAQ */
+  details{
+    background:var(--card);border:1px solid var(--line);border-radius:12px;
+    padding:0 22px;margin-bottom:12px;
+  }
+  summary{
+    cursor:pointer;font-weight:700;font-size:17px;padding:16px 0;list-style:none;
+    display:flex;align-items:center;gap:10px;
+  }
+  summary::before{content:"＋";color:var(--accent);font-size:18px}
+  details[open] summary::before{content:"－"}
+  details p{color:var(--ink-2);font-size:16px;padding:0 0 18px 28px}
+
+  ul.plain{margin:6px 0 0 22px}
+  ul.plain li{margin:6px 0;color:var(--ink-2);font-size:16px}
+  code.k{
+    background:#141821;color:#fff;border-radius:6px;padding:2px 9px;
+    font-family:inherit;font-size:15px;
+  }
+  footer{margin-top:56px;padding:26px 0 40px;border-top:1px solid var(--line);color:var(--ink-2);font-size:15px;text-align:center}
+  @media print{nav{display:none}header{padding:20px 0}.card,details{break-inside:avoid}}
+</style>
+</head>
+<body>
+
+<nav><div class="wrap">
+  <span class="brand"><span class="keycap">Ctrl</span>键显 KeyDisplay</span>
+  <a href="#start">快速上手</a><a href="#show">能显示什么</a><a href="#where">放在哪</a>
+  <a href="#filter">过滤</a><a href="#style">外观</a><a href="#daily">日常操作</a>
+  <a href="#privacy">隐私</a><a href="#faq">常见问题</a><a href="#install">安装卸载</a>
+</div></nav>
+
+<header><div class="wrap">
+  <h1>你按下的每个键，观众都看得见</h1>
+  <p class="sub">键显把键盘、鼠标动作实时显示在屏幕最上层——透明置顶，鼠标照常穿过。录教程、直播演示、远程协作时，不用再解释"我刚才是按了什么"。</p>
+  <div class="demo-badges">
+    <span class="badge"><span class="mod">Ctrl</span><span class="mod">Alt</span>K</span>
+    <span class="badge"><span class="mod">Ctrl</span><span class="mod">Shift</span>Z</span>
+    <span class="badge">左键拖拽</span>
+  </div>
+  <div class="scenes">
+    <span class="chip"><b>●</b> 录教程</span>
+    <span class="chip"><b>●</b> 直播演示</span>
+    <span class="chip"><b>●</b> 远程协作</span>
+    <span class="chip"><b>●</b> 会议共享屏幕</span>
+  </div>
+</div></header>
+
+<section id="start"><div class="wrap">
+  <h2><span class="no">01</span>三分钟上手</h2>
+  <p class="lead">不需要注册，不需要联网，装好就能用。</p>
+  <div class="steps card">
+    <div class="step"><div><b>启动键显</b><p>第一次打开会带你走一遍五步新手引导——每一步改的都是屏幕上正在发生的真实效果。引导关掉后还能从托盘菜单「新手引导…」随时重看。</p></div></div>
+    <div class="step"><div><b>直接按键试试</b><p>按住 Ctrl 再按任意字母键，屏幕底部的显示区立刻弹出键帽徽章。默认只显示组合键，纯打字不会刷屏。</p></div></div>
+    <div class="step"><div><b>按口味调整</b><p>风格、位置、大小、过滤规则都在设置窗里：改动即时预览，满意点「保存」才生效，怎么试都不会弄坏。</p></div></div>
+  </div>
+</div></section>
+
+<section id="show"><div class="wrap">
+  <h2><span class="no">02</span>能显示什么</h2>
+  <div class="grid g3">
+    <div class="card">
+      <h3>键帽徽章流</h3>
+      <p>组合键合并成一条显示，Ctrl / Alt / Shift 等不同修饰键分色，带入场、滞留、淡出动画；只显示最近几条，自动滚动更新。</p>
+    </div>
+    <div class="card">
+      <h3>实时键盘视图</h3>
+      <p>屏幕上画一块键盘，按哪个键亮哪个键，左右 Shift 独立显示。完整键盘或紧凑键盘任选。</p>
+      <div class="kb">
+        <span class="key hot">Ctrl</span><span class="key">Alt</span><span class="key hot2">K</span>
+        <span class="key">J</span><span class="key">L</span><span class="key">;</span>
+      </div>
+    </div>
+    <div class="card">
+      <h3>鼠标动作</h3>
+      <p>左 / 右 / 中 / 侧键的徽章与光标处涟漪圆圈可分别开关；滚轮可在光标旁显示方向箭头动画、在徽章区显示「滚轮↑/↓」标签，两者也可分别开关（可只开动画不显示标签）；按住拖动时提示「左键拖拽」。方向键以 ↑↓←→ 显示，小键盘数字显示 0–9。</p>
+    </div>
+  </div>
+  <p class="lead" style="margin-top:16px">两种主显示（徽章 / 键盘视图）可任选其一或同时开启，在设置窗「行为与动画」里切换。</p>
+</div></section>
+
+<section id="where"><div class="wrap">
+  <h2><span class="no">03</span>显示在哪里</h2>
+  <div class="grid g2">
+    <div class="card">
+      <h3>固定九宫格</h3>
+      <p>选一个屏幕角落做锚点，边距、大小、透明度都能微调；键盘视图还可以设成和徽章不同的位置。</p>
+      <div class="anchor">
+        <span>左上</span><span>上中</span><span>右上</span>
+        <span>左中</span><span>居中</span><span>右中</span>
+        <span>左下</span><span class="here">下中 ✓</span><span>右下</span>
+      </div>
+    </div>
+    <div class="card">
+      <h3>跟随光标</h3>
+      <p>显示区贴着鼠标走。做频繁切换窗口的演示时最省心——观众的目光跟着鼠标，键帽就跟着鼠标。</p>
+      <p style="margin-top:14px">多显示器？设置里可以指定显示区固定在哪一块屏幕上。</p>
+    </div>
+  </div>
+</div></section>
+
+<section id="filter"><div class="wrap">
+  <h2><span class="no">04</span>不想显示的，都能过滤掉</h2>
+  <div class="grid g3">
+    <div class="card"><h3>显示范围</h3><p>默认「仅组合键」，纯打字安静模式；需要教学逐键演示时切换为「全部按键」。</p></div>
+    <div class="card"><h3>忽略清单</h3><p>系统级快捷键（如 <code class="k">Win+L</code>）加进清单后不再出现，避免录到锁屏等干扰画面。</p></div>
+    <div class="card"><h3>按应用排除</h3><p>游戏、会议软件等前台运行时不显示；支持一键抓取当前前台应用。还有「前台全屏自动暂停」可选。</p></div>
+  </div>
+</div></section>
+
+<section id="style"><div class="wrap">
+  <h2><span class="no">05</span>外观：12 套预设，随便换</h2>
+  <p class="lead">四个审美方向各三套。点一下立刻换色，不满意再点回来。</p>
+  <div class="presets">
+    <div class="pset"><div class="name">曜石 · 石墨 · 深渊</div><div class="dir">现代暗色，录屏对比度高</div>
+      <div class="swatches"><span class="sw" style="background:#141821"></span><span class="sw" style="background:#2F6BFF"></span><span class="sw" style="background:#0EA5A4"></span></div></div>
+    <div class="pset"><div class="name">霜玻璃 · 烟霞 · 澄澈</div><div class="dir">玻璃拟态，半透明层次</div>
+      <div class="swatches"><span class="sw" style="background:#5B7CE8"></span><span class="sw" style="background:#7C3AED"></span><span class="sw" style="background:#0F766E"></span></div></div>
+    <div class="pset"><div class="name">纸白 · 墨迹 · 信号</div><div class="dir">扁平极简，强对比</div>
+      <div class="swatches"><span class="sw" style="background:#FFFFFF"></span><span class="sw" style="background:#1E2430"></span><span class="sw" style="background:#E8590C"></span></div></div>
+    <div class="pset"><div class="name">街机 · CRT · 终端</div><div class="dir">游戏像素风</div>
+      <div class="swatches"><span class="sw" style="background:#FF2D78"></span><span class="sw" style="background:#33FF00"></span><span class="sw" style="background:#FFB000"></span></div></div>
+  </div>
+  <p class="lead" style="margin-top:16px">字号、圆角、边框、间距、透明度、整体缩放、字体，全部可继续微调；颜色支持色盘点选，也支持直接输入色值。</p>
+</div></section>
+
+<section id="daily"><div class="wrap">
+  <h2><span class="no">06</span>日常只用两个入口</h2>
+  <div class="grid g2">
+    <div class="card">
+      <h3>托盘图标</h3>
+      <p>键显常驻任务栏右下角，左键右键都出菜单：</p>
+      <ul class="plain">
+        <li><b>设置…</b> —— 全部调整都在这里</li>
+        <li><b>暂停 / 恢复显示</b></li>
+        <li><b>预览效果</b> —— 自动演示一段示意键击</li>
+        <li><b>新手引导…</b> —— 随时重看开机引导</li>
+        <li><b>退出</b> —— 完全退出，不留后台</li>
+      </ul>
+      <div class="taskbar"><span class="keycap">Ctrl</span>键显住在这里<span class="dots">图标被收进「▲」小箭头里也正常</span></div>
+    </div>
+    <div class="card">
+      <h3>一个热键</h3>
+      <p style="font-size:18px">默认 <code class="k">Ctrl+Alt+B</code> = 立刻收走 / 放回全部显示。</p>
+      <p style="margin-top:10px">录到一半不想让观众看到密码类输入？按一下，再按一下恢复。热键可在设置里更换；若原键被占用，托盘气泡、设置页状态与新手引导都会显示<b>实际生效的那个键</b>。</p>
+      <p style="margin-top:10px">想让键显每次开机自己就位？设置窗「系统与支持」页打开<b>开机自启</b>，开机后安静驻留、不弹任何窗口。<b>启动时静默</b>还会让手动双击也直接驻留。</p>
+    </div>
+  </div>
+</div></section>
+
+<section id="privacy"><div class="wrap">
+  <h2><span class="no">07</span>隐私承诺</h2>
+  <div class="privacy">
+    <h3>键显只让按键「可见」，不让按键「被记录」</h3>
+    <ul>
+      <li><span class="tick">✓</span>&nbsp;不记录、不存储、不发送你输入的任何内容——显示完即丢弃</li>
+      <li><span class="tick">✓</span>&nbsp;系统或远程软件模拟出来的按键，默认一律不显示</li>
+      <li><span class="tick">✓</span>&nbsp;你的个性化设置只保存在自己的用户文件夹里，卸载也不会被删除</li>
+      <li><span class="tick">✓</span>&nbsp;全程可离线使用，运行不需要联网</li>
+    </ul>
+  </div>
+</div></section>
+
+<section id="faq"><div class="wrap">
+  <h2><span class="no">08</span>常见问题</h2>
+  <details><summary>按了热键没反应？</summary><p>默认热键 Ctrl+Alt+B 可能被显卡驱动等其他软件占用。打开设置窗「系统集成」页换一个组合键，界面会实时提示注册是否成功。</p></details>
+  <details><summary>托盘图标找不到？</summary><p>先点任务栏的「▲ 显示隐藏的图标」小箭头看看；刚更新过版本的话，退出旧进程后重新打开键显即可。</p></details>
+  <details><summary>全屏游戏里看不到按键显示？</summary><p>独占全屏模式下系统不允许任何软件叠加画面，这是系统限制。把游戏改为「窗口化全屏」即可正常显示。</p></details>
+  <details><summary>杀毒软件提示怎么办？</summary><p>按键显示需要监听键盘事件，与键盘记录类软件原理相同，个别杀软会误报。键显不存储任何输入内容，添加信任即可。</p></details>
+  <details><summary>纯打字也想显示出来？</summary><p>设置窗「过滤与隐私」页把显示范围从「仅组合键」切换为「全部按键」。</p></details>
+  <details><summary>想反馈问题？</summary><p>运行日志位于「本地 AppData → KeyDisplay → logs」文件夹，反馈时附上它可以帮助快速定位。</p></details>
+</div></section>
+
+<section id="install"><div class="wrap">
+  <h2><span class="no">09</span>安装与卸载</h2>
+  <div class="grid g2">
+    <div class="card"><h3>系统要求</h3><p>Windows 10 / 11（64 位）。安装时如提示缺少 .NET 10 桌面运行时，按弹窗指引下载安装后再运行安装包即可。</p></div>
+    <div class="card"><h3>卸载</h3><p>控制面板「程序和功能」，或开始菜单「键显 KeyDisplay → 卸载 键显 KeyDisplay」。只删程序本体，你的个性化设置会保留，重装后原样恢复。</p></div>
+  </div>
+</div></section>
+
+<footer>键显 KeyDisplay · 使用说明 &nbsp;|&nbsp; Copyright © 2026 okazaki</footer>
+
+</body>
+</html>
