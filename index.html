@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>键显 KeyDisplay — 实时键鼠输入可视化</title>
+  <meta name="description" content="键显 KeyDisplay：Windows 实时键鼠输入可视化工具，透明置顶覆盖层展示组合键、点击、滚轮与键盘视图。">
+  <style>
+    :root {
+      --bg: #0f1117;
+      --panel: #171a23;
+      --panel-2: #1e2230;
+      --text: #f3f5ff;
+      --muted: #a5adc4;
+      --accent: #ffb020;
+      --accent-2: #6ee7ff;
+      --border: rgba(255,255,255,.10);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: radial-gradient(1200px 600px at 80% -10%, #2a2033 0%, transparent 60%), var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+      line-height: 1.7;
+    }
+    a { color: var(--accent-2); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .wrap { max-width: 1040px; margin: 0 auto; padding: 0 24px; }
+    header { padding: 28px 0; border-bottom: 1px solid var(--border); }
+    .nav { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .brand { font-weight: 800; letter-spacing: .5px; font-size: 20px; }
+    .brand span { color: var(--accent); }
+    .nav-links { display: flex; gap: 20px; flex-wrap: wrap; font-size: 14px; }
+    .hero { padding: 72px 0 48px; text-align: center; }
+    .hero h1 { font-size: clamp(34px, 6vw, 58px); margin: 0 0 16px; letter-spacing: -1px; }
+    .hero h1 span { color: var(--accent); }
+    .hero p { color: var(--muted); font-size: 18px; max-width: 720px; margin: 0 auto 28px; }
+    .buttons { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+    .btn {
+      display: inline-block; padding: 12px 22px; border-radius: 10px; font-weight: 700;
+      background: var(--accent); color: #16120a; border: 1px solid transparent;
+    }
+    .btn:hover { text-decoration: none; filter: brightness(1.08); }
+    .btn.secondary { background: transparent; color: var(--text); border-color: var(--border); }
+    .preview {
+      margin: 40px auto 0; max-width: 720px; background: var(--panel); border: 1px solid var(--border);
+      border-radius: 16px; padding: 30px; box-shadow: 0 24px 70px rgba(0,0,0,.45);
+    }
+    .stage { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-bottom: 22px; }
+    .key {
+      min-width: 62px; padding: 14px 18px; border-radius: 12px; font-weight: 800; font-size: 18px;
+      background: linear-gradient(180deg, #2a3040, #1c2130); border: 1px solid rgba(255,255,255,.14);
+      box-shadow: 0 4px 0 rgba(0,0,0,.35);
+    }
+    .key.mod { background: linear-gradient(180deg, #6a4a12, #4a340c); border-color: rgba(255,176,32,.45); }
+    .hint { color: var(--muted); font-size: 14px; text-align: center; }
+    section { padding: 56px 0; border-top: 1px solid var(--border); }
+    h2 { font-size: 28px; margin: 0 0 24px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 18px; }
+    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 22px; }
+    .card h3 { margin: 0 0 8px; font-size: 17px; }
+    .card p { margin: 0; color: var(--muted); font-size: 15px; }
+    pre {
+      background: var(--panel-2); border: 1px solid var(--border); border-radius: 12px;
+      padding: 18px; overflow-x: auto; font-size: 14px;
+    }
+    .note { color: var(--muted); font-size: 14px; }
+    footer { padding: 30px 0; border-top: 1px solid var(--border); color: var(--muted); font-size: 14px; text-align: center; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap nav">
+      <div class="brand">键显 <span>KeyDisplay</span></div>
+      <div class="nav-links">
+        <a href="#features">功能</a>
+        <a href="#start">快速开始</a>
+        <a href="https://github.com/okazaki112/KeyDisplay">GitHub</a>
+        <a href="https://github.com/okazaki112/KeyDisplay/releases">Releases</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="hero">
+      <h1>让每一次按键<br><span>都看得见</span></h1>
+      <p>实时键鼠输入可视化工具。透明置顶、鼠标穿透的覆盖层，即时展示组合键、点击、滚轮与键盘视图，适合录教程、直播演示和远程协作。</p>
+      <div class="buttons">
+        <a class="btn" href="https://github.com/okazaki112/KeyDisplay/releases">下载安装包</a>
+        <a class="btn secondary" href="https://github.com/okazaki112/KeyDisplay">查看源码</a>
+      </div>
+      <div class="preview">
+        <div class="stage">
+          <div class="key mod">Ctrl</div>
+          <div class="key mod">Alt</div>
+          <div class="key">K</div>
+        </div>
+        <div class="hint">徽章按固定顺序排列：Ctrl → Alt → Shift → Win</div>
+      </div>
+    </div>
+
+    <section id="features">
+      <h2>功能一览</h2>
+      <div class="grid">
+        <div class="card"><h3>键帽徽章流</h3><p>组合键合并展示，修饰键独立配色，支持动画、历史记录、修饰键单按与长按重复。</p></div>
+        <div class="card"><h3>鼠标动作</h3><p>点击徽章与涟漪、滚轮箭头动画与滚轮徽章、拖拽徽章，均可独立开关。</p></div>
+        <div class="card"><h3>全键盘视图</h3><p>完整/紧凑布局，物理按键实时高亮，左右 Shift 独立成格，布局可独立配置。</p></div>
+        <div class="card"><h3>过滤与暂停</h3><p>仅组合键或全部按键、忽略清单、应用排除、全屏自动暂停与全局热键。</p></div>
+        <div class="card"><h3>外观定制</h3><p>12 套预设，颜色、字号、圆角、间距、透明度、字体、锚点都可调。</p></div>
+        <div class="card"><h3>隐私优先</h3><p>只读取虚拟键码用于即时显示，不记录、不存储、不发送输入内容。</p></div>
+      </div>
+    </section>
+
+    <section id="start">
+      <h2>快速开始</h2>
+      <p>从 Releases 下载 <code>KeyDisplay-&lt;版本&gt;.0-setup.exe</code>，安装后即可使用。需要 Windows 10/11 x64 与 .NET 10 Desktop Runtime。</p>
+      <pre>git clone https://github.com/okazaki112/KeyDisplay.git
+cd KeyDisplay
+dotnet build KeyDisplay.slnx -c Release
+dotnet test tests/KeyDisplay.Core.Tests -c Release</pre>
+      <p class="note">默认暂停热键为 Ctrl+Alt+B；托盘菜单可打开设置、预览效果或退出。</p>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">MIT License © 2026 okazaki · <a href="https://github.com/okazaki112/KeyDisplay">github.com/okazaki112/KeyDisplay</a></div>
+  </footer>
+</body>
+</html>
