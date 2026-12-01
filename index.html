@@ -1,514 +1,378 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>键显 KeyDisplay — 让每一次按键都看得见</title>
-  <meta name="description" content="键显 KeyDisplay：Windows 实时键鼠输入可视化工具，透明置顶覆盖层展示组合键、点击、滚轮与键盘视图。">
-  <style>
-    :root {
-      --bg: #0b0e14;
-      --bg-2: #111620;
-      --panel: rgba(22, 28, 40, .78);
-      --panel-solid: #161c28;
-      --border: rgba(255,255,255,.11);
-      --text: #f4f6ff;
-      --muted: #9aa6c0;
-      --amber: #ffb020;
-      --cyan: #62e5ff;
-      --violet: #a98bff;
-      --radius: 18px;
-    }
-    * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; }
-    body {
-      margin: 0;
-      min-height: 100vh;
-      background:
-        radial-gradient(900px 500px at 12% -10%, rgba(255,176,32,.12), transparent 60%),
-        radial-gradient(800px 500px at 90% 5%, rgba(98,229,255,.10), transparent 60%),
-        var(--bg);
-      color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif;
-      line-height: 1.7;
-      overflow-x: hidden;
-    }
-    a { color: var(--cyan); text-decoration: none; }
-    a:hover { text-decoration: underline; }
-    .wrap { width: min(1100px, calc(100% - 48px)); margin: 0 auto; }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>键显 KeyDisplay — 让每一次按键都看得见</title>
+<meta name="description" content="键显 KeyDisplay：Windows 实时键鼠输入可视化工具，透明置顶覆盖层展示组合键、点击、滚轮与键盘视图。">
+<style>
+:root{
+  --bg:#080a0f; --surface:#10141d; --surface-2:#151b27; --surface-3:#1b2231;
+  --line:rgba(255,255,255,.085); --line-strong:rgba(255,255,255,.16);
+  --ink:#f7f8ff; --muted:#8e99b2; --muted-2:#5f6b84;
+  --amber:#ffb454; --amber-2:#ff8a3d; --cyan:#71ddf5; --violet:#a98bff; --green:#7ee2a8;
+  --r:20px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; background:
+    radial-gradient(1100px 620px at 8% -8%,rgba(255,180,84,.10),transparent 62%),
+    radial-gradient(900px 520px at 94% 4%,rgba(113,221,245,.09),transparent 60%),
+    radial-gradient(700px 500px at 50% 110%,rgba(169,139,255,.07),transparent 65%),
+    var(--bg);
+  color:var(--ink);
+  font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  line-height:1.65; overflow-x:hidden;
+}
+body::before{
+  content:""; position:fixed; inset:0; pointer-events:none; z-index:100; opacity:.035;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E");
+}
+a{color:var(--cyan); text-decoration:none}
+a:hover{text-decoration:none}
+.wrap{width:min(1140px,calc(100% - 48px)); margin:0 auto}
+#progress{position:fixed; top:0; left:0; height:2px; width:0; z-index:200; background:linear-gradient(90deg,var(--amber),var(--cyan)); box-shadow:0 0 12px rgba(255,180,84,.6)}
 
-    /* Nav */
-    header {
-      position: sticky; top: 0; z-index: 50;
-      backdrop-filter: blur(16px);
-      background: rgba(11,14,20,.72);
-      border-bottom: 1px solid var(--border);
-    }
-    .nav { display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 16px 0; }
-    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; letter-spacing: .3px; font-size: 19px; }
-    .brand-mark {
-      width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center;
-      background: linear-gradient(145deg, var(--amber), #ff7a45); color: #1a1205; font-size: 14px; font-weight: 900;
-      box-shadow: 0 6px 18px rgba(255,176,32,.28);
-    }
-    .brand span { color: var(--amber); }
-    .nav-links { display: flex; align-items: center; gap: 22px; font-size: 14px; color: var(--muted); flex-wrap: wrap; }
-    .nav-links a { color: var(--muted); }
-    .nav-links a:hover { color: var(--text); text-decoration: none; }
-    .nav-cta {
-      padding: 8px 16px; border-radius: 10px; background: rgba(255,255,255,.07);
-      border: 1px solid var(--border); color: var(--text) !important; font-weight: 700;
-    }
+/* nav */
+header{position:sticky; top:0; z-index:80; backdrop-filter:blur(18px); background:rgba(8,10,15,.74); border-bottom:1px solid var(--line)}
+.nav{display:flex; align-items:center; justify-content:space-between; gap:18px; padding:15px 0}
+.brand{display:flex; align-items:center; gap:11px; font-weight:800; font-size:18px; letter-spacing:.2px}
+.mark{width:32px; height:32px; border-radius:10px; display:grid; place-items:center; font-size:15px; font-weight:900; color:#1b1205; background:linear-gradient(145deg,var(--amber),var(--amber-2)); box-shadow:0 7px 20px rgba(255,180,84,.28)}
+.brand em{font-style:normal; color:var(--amber)}
+.nav-links{display:flex; align-items:center; gap:24px; font-size:13px; color:var(--muted)}
+.nav-links a{color:var(--muted); transition:color .18s}
+.nav-links a:hover{color:var(--ink)}
+.nav-cta{padding:8px 15px; border-radius:10px; border:1px solid var(--line-strong); color:var(--ink)!important; font-weight:700; background:rgba(255,255,255,.05)}
 
-    /* Hero */
-    .hero { display: grid; grid-template-columns: 1.05fr .95fr; gap: 56px; align-items: center; padding: 76px 0 56px; }
-    .tag {
-      display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px;
-      background: rgba(255,176,32,.10); border: 1px solid rgba(255,176,32,.28); color: var(--amber);
-      font-size: 12px; font-weight: 800; letter-spacing: 1.2px; text-transform: uppercase;
-    }
-    .tag::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--amber); box-shadow: 0 0 12px var(--amber); }
-    .hero h1 { font-size: clamp(36px, 5.4vw, 62px); line-height: 1.12; margin: 18px 0 20px; letter-spacing: -1.6px; }
-    .hero h1 em { font-style: normal; color: var(--amber); }
-    .hero p { color: var(--muted); font-size: 17px; max-width: 560px; margin: 0 0 28px; }
-    .actions { display: flex; gap: 12px; flex-wrap: wrap; }
-    .btn {
-      display: inline-flex; align-items: center; gap: 8px; padding: 12px 22px; border-radius: 12px;
-      font-weight: 800; font-size: 15px; border: 1px solid transparent; transition: transform .15s ease, filter .15s ease;
-    }
-    .btn:hover { transform: translateY(-2px); text-decoration: none; }
-    .btn-primary { background: linear-gradient(145deg, var(--amber), #ff8a3d); color: #1a1205; box-shadow: 0 10px 28px rgba(255,176,32,.22); }
-    .btn-ghost { background: rgba(255,255,255,.05); border-color: var(--border); color: var(--text); }
-    .meta { display: flex; gap: 20px; margin-top: 30px; color: var(--muted); font-size: 13px; flex-wrap: wrap; }
-    .meta b { color: var(--text); }
+/* hero */
+.hero{display:grid; grid-template-columns:.92fr 1.08fr; gap:60px; align-items:center; padding:88px 0 58px}
+.pill{display:inline-flex; align-items:center; gap:9px; padding:6px 13px; border-radius:999px; font-size:11px; font-weight:800; letter-spacing:1.4px; text-transform:uppercase; color:var(--amber); background:rgba(255,180,84,.09); border:1px solid rgba(255,180,84,.26)}
+.pill i{width:6px; height:6px; border-radius:50%; background:var(--amber); box-shadow:0 0 10px var(--amber)}
+.hero h1{font-size:clamp(40px,5.7vw,68px); line-height:1.06; letter-spacing:-2.4px; margin:20px 0 22px; font-weight:850}
+.hero h1 .grad{background:linear-gradient(100deg,var(--amber) 10%,#ffd9a0 55%,var(--cyan) 100%); -webkit-background-clip:text; background-clip:text; color:transparent}
+.hero .lede{font-size:17px; color:var(--muted); max-width:540px; margin:0 0 30px}
+.actions{display:flex; gap:12px; flex-wrap:wrap}
+.btn{display:inline-flex; align-items:center; gap:9px; padding:13px 22px; border-radius:12px; font-weight:800; font-size:14px; border:1px solid transparent; transition:transform .18s,box-shadow .18s,background .18s}
+.btn:hover{transform:translateY(-2px)}
+.btn svg{width:16px; height:16px; stroke:currentColor; fill:none; stroke-width:2}
+.btn-main{background:linear-gradient(145deg,var(--amber),var(--amber-2)); color:#1b1205; box-shadow:0 12px 30px rgba(255,180,84,.22)}
+.btn-main:hover{box-shadow:0 16px 38px rgba(255,180,84,.32)}
+.btn-sub{background:rgba(255,255,255,.045); border-color:var(--line-strong); color:var(--ink)}
+.btn-sub:hover{background:rgba(255,255,255,.08)}
+.trust{display:flex; gap:22px; flex-wrap:wrap; margin-top:32px; font-size:12px; color:var(--muted-2)}
+.trust b{color:var(--ink); font-weight:800}
 
-    /* Animated demo window */
-    .demo-window {
-      position: relative; border-radius: 22px; padding: 14px; overflow: hidden;
-      background: linear-gradient(160deg, rgba(30,38,54,.92), rgba(14,18,27,.94));
-      border: 1px solid var(--border); box-shadow: 0 30px 80px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.06);
-    }
-    .demo-window::after {
-      content: ""; position: absolute; inset: 0; pointer-events: none;
-      background: radial-gradient(500px 260px at 70% 0%, rgba(98,229,255,.10), transparent 70%);
-    }
-    .win-bar { display: flex; align-items: center; gap: 7px; padding: 2px 4px 12px; }
-    .dot { width: 9px; height: 9px; border-radius: 50%; background: #3a4356; }
-    .dot:nth-child(1) { background: #ff6b5e; } .dot:nth-child(2) { background: #ffc043; } .dot:nth-child(3) { background: #4ddb8b; }
-    .win-title { margin-left: 8px; font-size: 11px; color: var(--muted); letter-spacing: .5px; }
-    .stage {
-      position: relative; height: 330px; border-radius: 15px; overflow: hidden;
-      background:
-        linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px) 0 0 / 26px 26px,
-        linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px) 0 0 / 26px 26px,
-        rgba(8,11,17,.72);
-      border: 1px solid rgba(255,255,255,.07);
-    }
-    .stage-label {
-      position: absolute; left: 14px; top: 12px; font-size: 10px; letter-spacing: 1.5px;
-      color: rgba(255,255,255,.32); text-transform: uppercase;
-    }
-    .live-badge {
-      position: absolute; right: 14px; top: 12px; display: flex; align-items: center; gap: 6px;
-      font-size: 10px; color: var(--cyan); letter-spacing: 1px;
-    }
-    .live-badge::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--cyan); box-shadow: 0 0 10px var(--cyan); animation: blink 1.6s infinite; }
-    @keyframes blink { 50% { opacity: .25; } }
+/* product mockup */
+.app{position:relative; border-radius:22px; padding:1px; background:linear-gradient(150deg,rgba(255,255,255,.18),rgba(255,255,255,.04) 40%,rgba(255,255,255,.10)); box-shadow:0 40px 90px rgba(0,0,0,.55)}
+.app-inner{border-radius:21px; overflow:hidden; background:linear-gradient(160deg,#151b27,#0c1018)}
+.app-bar{height:40px; display:flex; align-items:center; gap:7px; padding:0 15px; border-bottom:1px solid var(--line); background:rgba(255,255,255,.02)}
+.dots{display:flex; gap:6px}
+.dots i{width:9px; height:9px; border-radius:50%; background:#394155}
+.dots i:nth-child(1){background:#ff6b5e}.dots i:nth-child(2){background:#ffc043}.dots i:nth-child(3){background:#4ddb8b}
+.app-title{margin-left:10px; font-size:11px; color:var(--muted); letter-spacing:.6px}
+.rec{margin-left:auto; display:flex; align-items:center; gap:6px; font-size:10px; color:var(--cyan); letter-spacing:1px}
+.rec i{width:6px; height:6px; border-radius:50%; background:var(--cyan); box-shadow:0 0 10px var(--cyan); animation:blink 1.8s infinite}
+@keyframes blink{50%{opacity:.25}}
+.app-body{display:grid; grid-template-columns:46px 1fr 132px; height:318px}
+.rail{display:flex; flex-direction:column; align-items:center; gap:16px; padding:16px 0; border-right:1px solid var(--line); background:rgba(0,0,0,.16)}
+.rail i{width:18px; height:18px; border-radius:5px; background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.06)}
+.rail i.on{background:rgba(255,180,84,.85); border-color:rgba(255,180,84,.5); box-shadow:0 0 16px rgba(255,180,84,.35)}
+.canvas{position:relative; overflow:hidden; background:radial-gradient(420px 240px at 65% 25%,rgba(113,221,245,.10),transparent 70%),rgba(6,9,14,.78)}
+.canvas::before{content:""; position:absolute; inset:0; background:linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px) 0 0/24px 24px,linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px) 0 0/24px 24px}
+.slide{position:absolute; left:28px; top:26px; right:28px}
+.slide span{font-size:10px; letter-spacing:2px; color:var(--muted-2)}
+.slide h3{margin:6px 0 0; font-size:22px; letter-spacing:-.5px}
+.slide p{margin:6px 0 0; font-size:11px; color:var(--muted-2)}
+.combo{position:absolute; left:30px; top:104px; display:flex; gap:8px}
+.k{display:grid; place-items:center; min-width:48px; height:42px; padding:0 11px; border-radius:10px; font-size:13px; font-weight:900; color:#fff; background:linear-gradient(180deg,#2b3346,#1b2231); border:1px solid rgba(255,255,255,.16); box-shadow:0 5px 0 rgba(0,0,0,.32); opacity:0; animation:keyLoop 5.2s infinite cubic-bezier(.2,.8,.2,1)}
+.k.mod{background:linear-gradient(180deg,#a96c12,#684007); border-color:rgba(255,180,84,.55)}
+.combo .k:nth-child(1){animation-delay:.15s}.combo .k:nth-child(2){animation-delay:.34s}.combo .k:nth-child(3){animation-delay:.53s}
+@keyframes keyLoop{0%{opacity:0;transform:translateY(12px) scale(.88)}7%{opacity:1;transform:none}64%{opacity:1;transform:none}78%,100%{opacity:0;transform:translateY(-9px) scale(1.04)}}
+.rip{position:absolute; left:58%; top:58%; width:16px; height:16px; border:3px solid var(--amber-2); border-radius:50%; opacity:0; animation:ripLoop 5.2s infinite ease-out}
+.rip.b{animation-delay:2.5s; border-color:var(--cyan)}
+@keyframes ripLoop{0%{opacity:0;transform:scale(.4)}9%{opacity:.95;transform:scale(.5)}38%{opacity:0;transform:scale(4)}100%{opacity:0;transform:scale(4)}}
+.wheel{position:absolute; right:36px; top:118px; font-size:28px; font-weight:900; color:var(--amber); text-shadow:0 0 18px rgba(255,180,84,.6); opacity:0; animation:wheelLoop 5.2s infinite ease-out}
+@keyframes wheelLoop{0%{opacity:0;transform:translateY(14px)}10%{opacity:1;transform:none}38%{opacity:0;transform:translateY(-26px)}100%{opacity:0;transform:translateY(-26px)}}
+.kbrow{position:absolute; left:28px; right:28px; bottom:18px; display:flex; gap:5px; justify-content:center}
+.kbrow i{width:32px; height:26px; border-radius:6px; display:grid; place-items:center; font-style:normal; font-size:9px; font-weight:800; color:rgba(255,255,255,.5); background:rgba(255,255,255,.055); border:1px solid rgba(255,255,255,.08); animation:kbLoop 5.2s infinite ease-in-out}
+.kbrow i:nth-child(2){animation-delay:.25s}.kbrow i:nth-child(3){animation-delay:.5s}.kbrow i:nth-child(4){animation-delay:.75s}.kbrow i:nth-child(5){animation-delay:1s}
+@keyframes kbLoop{0%,72%,100%{background:rgba(255,255,255,.055); color:rgba(255,255,255,.5); box-shadow:none}12%{background:var(--amber); color:#1b1205; box-shadow:0 0 18px rgba(255,180,84,.5)}}
+.inspector{border-left:1px solid var(--line); padding:14px 12px; background:rgba(0,0,0,.14)}
+.inspector h4{margin:0 0 12px; font-size:10px; letter-spacing:1.5px; color:var(--muted-2); text-transform:uppercase}
+.opt{display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:11px; font-size:10px; color:var(--muted)}
+.sw{width:26px; height:15px; border-radius:999px; background:rgba(255,255,255,.12); position:relative; flex:none}
+.sw::after{content:""; position:absolute; top:2px; left:2px; width:11px; height:11px; border-radius:50%; background:#fff; transition:.2s}
+.sw.on{background:var(--amber)}
+.sw.on::after{left:13px; background:#1b1205}
+.sw.cy.on{background:var(--cyan)}
+.sw.cy.on::after{background:#06202a}
+.mini-slider{height:4px; border-radius:99px; background:rgba(255,255,255,.1); margin:7px 0 13px}
+.mini-slider i{display:block; height:100%; border-radius:99px; background:linear-gradient(90deg,var(--amber),var(--cyan))}
+.swatches{display:flex; gap:5px; margin-top:6px}
+.swatches i{width:16px; height:16px; border-radius:5px; border:1px solid rgba(255,255,255,.2)}
+.timeline{height:66px; border-top:1px solid var(--line); display:flex; align-items:center; gap:10px; padding:0 14px; background:rgba(0,0,0,.2)}
+.play{width:26px; height:26px; border-radius:8px; display:grid; place-items:center; background:rgba(255,255,255,.08); color:var(--ink); font-size:10px}
+.tracks{flex:1; display:flex; flex-direction:column; gap:6px}
+.track{height:9px; border-radius:5px; background:rgba(255,255,255,.05); position:relative; overflow:hidden}
+.track i{position:absolute; height:100%; border-radius:5px; background:rgba(255,180,84,.5)}
+.track:nth-child(1) i{left:8%; width:42%}.track:nth-child(2) i{left:24%; width:34%; background:rgba(113,221,245,.42)}
+.playhead{position:absolute; left:0; top:0; bottom:0; width:2px; background:var(--cyan); box-shadow:0 0 12px var(--cyan); animation:headLoop 5.2s linear infinite}
+@keyframes headLoop{0%{left:8%}100%{left:92%}}
 
-    .key {
-      position: absolute; min-width: 54px; padding: 11px 14px; border-radius: 12px; text-align: center;
-      font-size: 15px; font-weight: 900; color: #fff;
-      background: linear-gradient(180deg, #2c3445, #1b2231);
-      border: 1px solid rgba(255,255,255,.16);
-      box-shadow: 0 6px 0 rgba(0,0,0,.32), 0 12px 24px rgba(0,0,0,.28);
-    }
-    .key.mod { background: linear-gradient(180deg, #a76c10, #6b4307); border-color: rgba(255,176,32,.5); }
-    .key.normal { background: linear-gradient(180deg, #2b3346, #1a2130); }
-    .hero-keys { left: 46px; top: 86px; display: flex; gap: 10px; }
-    .hero-keys .key { position: relative; animation: keyPop 4.8s infinite ease-out; opacity: 0; }
-    .hero-keys .key:nth-child(1) { animation-delay: .2s; }
-    .hero-keys .key:nth-child(2) { animation-delay: .45s; }
-    .hero-keys .key:nth-child(3) { animation-delay: .7s; }
-    @keyframes keyPop {
-      0% { opacity: 0; transform: translateY(14px) scale(.84); }
-      8% { opacity: 1; transform: translateY(0) scale(1); }
-      68% { opacity: 1; transform: translateY(0) scale(1); }
-      82%, 100% { opacity: 0; transform: translateY(-10px) scale(1.04); }
-    }
-    .ripple {
-      position: absolute; left: 305px; top: 190px; width: 18px; height: 18px; border-radius: 50%;
-      border: 3px solid rgba(255,138,61,.9); opacity: 0; animation: ripple 4.8s infinite ease-out;
-    }
-    .ripple.two { animation-delay: 2.4s; border-color: rgba(98,229,255,.85); }
-    @keyframes ripple {
-      0% { opacity: 0; transform: scale(.4); }
-      10% { opacity: 1; transform: scale(.5); }
-      42% { opacity: 0; transform: scale(3.6); }
-      100% { opacity: 0; transform: scale(3.6); }
-    }
-    .wheel-arrow {
-      position: absolute; right: 80px; top: 150px; font-size: 30px; font-weight: 900; color: var(--amber);
-      text-shadow: 0 0 18px rgba(255,176,32,.65); opacity: 0; animation: wheelUp 4.8s infinite ease-out;
-    }
-    @keyframes wheelUp {
-      0% { opacity: 0; transform: translateY(14px); }
-      12% { opacity: 1; transform: translateY(0); }
-      40% { opacity: 0; transform: translateY(-26px); }
-      100% { opacity: 0; transform: translateY(-26px); }
-    }
-    .kb-strip {
-      position: absolute; left: 46px; right: 46px; bottom: 28px; display: flex; gap: 6px; justify-content: center;
-    }
-    .kb-key {
-      width: 34px; height: 30px; border-radius: 7px; display: grid; place-items: center;
-      background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.10);
-      font-size: 10px; font-weight: 800; color: rgba(255,255,255,.58);
-      animation: kbGlow 4.8s infinite ease-in-out;
-    }
-    .kb-key:nth-child(2) { animation-delay: .3s; }
-    .kb-key:nth-child(3) { animation-delay: .6s; }
-    .kb-key:nth-child(4) { animation-delay: .9s; }
-    .kb-key:nth-child(5) { animation-delay: 1.2s; }
-    @keyframes kbGlow {
-      0%, 70%, 100% { background: rgba(255,255,255,.06); color: rgba(255,255,255,.58); box-shadow: none; }
-      12% { background: rgba(255,176,32,.9); color: #1a1205; box-shadow: 0 0 22px rgba(255,176,32,.55); }
-    }
+/* stats */
+.stats{display:grid; grid-template-columns:repeat(4,1fr); gap:1px; background:var(--line); border:1px solid var(--line); border-radius:16px; overflow:hidden; margin-bottom:30px}
+.stats div{background:var(--surface); padding:20px 22px}
+.stats b{display:block; font-size:24px; letter-spacing:-.5px}
+.stats span{font-size:12px; color:var(--muted)}
 
-    /* Stats */
-    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; padding: 0 0 56px; }
-    .stat { padding: 18px; border-radius: 14px; background: rgba(255,255,255,.035); border: 1px solid var(--border); }
-    .stat b { display: block; font-size: 22px; color: var(--text); }
-    .stat span { font-size: 12px; color: var(--muted); }
+/* sections */
+section{padding:76px 0; border-top:1px solid var(--line)}
+.head{max-width:650px; margin-bottom:36px}
+.eyebrow{display:flex; align-items:center; gap:10px; color:var(--amber); font-size:11px; font-weight:900; letter-spacing:2.4px; text-transform:uppercase}
+.eyebrow::after{content:""; width:42px; height:1px; background:rgba(255,180,84,.45)}
+.head h2{font-size:clamp(28px,3.7vw,42px); line-height:1.18; letter-spacing:-1.2px; margin:14px 0 12px}
+.head p{color:var(--muted); margin:0}
+.bento{display:grid; grid-template-columns:repeat(12,1fr); gap:16px}
+.card{position:relative; overflow:hidden; padding:26px; border-radius:var(--r); background:linear-gradient(160deg,rgba(27,34,49,.8),rgba(14,19,28,.92)); border:1px solid var(--line); transition:transform .2s,border-color .2s}
+.card:hover{transform:translateY(-4px); border-color:rgba(255,180,84,.3)}
+.span7{grid-column:span 7}.span5{grid-column:span 5}.span4{grid-column:span 4}
+.ic{width:40px; height:40px; border-radius:12px; display:grid; place-items:center; margin-bottom:16px; background:rgba(255,180,84,.10); border:1px solid rgba(255,180,84,.26); color:var(--amber)}
+.ic svg{width:20px; height:20px; stroke:currentColor; fill:none; stroke-width:1.8}
+.card h3{margin:0 0 8px; font-size:17px}
+.card p{margin:0; color:var(--muted); font-size:14px}
+.keymap{display:grid; grid-template-columns:repeat(12,1fr); gap:4px; margin-top:22px}
+.keymap i{height:26px; border-radius:5px; background:rgba(255,255,255,.055); border:1px solid rgba(255,255,255,.07); display:grid; place-items:center; font-style:normal; font-size:8px; color:rgba(255,255,255,.38)}
+.keymap i.hot{background:linear-gradient(180deg,var(--amber),var(--amber-2)); color:#1b1205; border-color:transparent; box-shadow:0 0 16px rgba(255,180,84,.35)}
+.keymap i.cy{background:var(--cyan); color:#06202a; border-color:transparent; box-shadow:0 0 16px rgba(113,221,245,.35)}
 
-    /* Sections */
-    section { padding: 64px 0; border-top: 1px solid var(--border); }
-    .section-head { max-width: 640px; margin-bottom: 32px; }
-    .section-head h2 { font-size: clamp(26px, 3.4vw, 38px); margin: 8px 0 12px; letter-spacing: -.7px; }
-    .section-head p { color: var(--muted); margin: 0; }
-    .eyebrow { color: var(--amber); font-size: 12px; font-weight: 900; letter-spacing: 2px; text-transform: uppercase; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(245px, 1fr)); gap: 18px; }
-    .card {
-      position: relative; overflow: hidden; padding: 24px; border-radius: var(--radius);
-      background: linear-gradient(160deg, rgba(28,35,50,.82), rgba(17,22,32,.9));
-      border: 1px solid var(--border); transition: transform .18s ease, border-color .18s ease;
-    }
-    .card:hover { transform: translateY(-4px); border-color: rgba(255,176,32,.35); }
-    .card::after {
-      content: ""; position: absolute; right: -30px; top: -30px; width: 90px; height: 90px; border-radius: 50%;
-      background: rgba(98,229,255,.06); filter: blur(6px);
-    }
-    .icon {
-      width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; margin-bottom: 16px;
-      background: rgba(255,176,32,.10); border: 1px solid rgba(255,176,32,.28); color: var(--amber);
-    }
-    .icon svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 1.8; }
-    .card h3 { margin: 0 0 8px; font-size: 17px; }
-    .card p { margin: 0; color: var(--muted); font-size: 14px; }
+/* settings mock */
+.settings{display:grid; gap:10px; margin-top:20px}
+.row{display:flex; align-items:center; justify-content:space-between; gap:12px; padding:10px 12px; border-radius:11px; background:rgba(255,255,255,.035); border:1px solid var(--line)}
+.row span{font-size:12px; color:var(--muted)}
+.switch{width:34px; height:19px; border-radius:99px; background:rgba(255,255,255,.12); position:relative; flex:none}
+.switch::after{content:""; position:absolute; top:2px; left:2px; width:15px; height:15px; border-radius:50%; background:#fff; transition:.25s}
+.switch.on{background:var(--amber)}
+.switch.on::after{left:17px; background:#1b1205}
+.switch.cy.on{background:var(--cyan)}
+.switch.cy.on::after{background:#06202a}
+.range{height:5px; border-radius:99px; background:rgba(255,255,255,.09); margin:8px 0 4px}
+.range i{display:block; height:100%; border-radius:99px; background:linear-gradient(90deg,var(--amber),var(--cyan))}
 
-    /* Playground */
-    .playground {
-      border-radius: 22px; padding: 22px; border: 1px solid var(--border);
-      background: linear-gradient(160deg, rgba(30,38,54,.85), rgba(12,16,24,.92));
-      box-shadow: 0 24px 70px rgba(0,0,0,.35);
-    }
-    .play-top { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 18px; }
-    .play-btn {
-      padding: 9px 16px; border-radius: 10px; border: 1px solid var(--border); background: rgba(255,255,255,.05);
-      color: var(--text); font-weight: 700; font-size: 13px; cursor: pointer; transition: all .15s ease;
-    }
-    .play-btn:hover, .play-btn.active { background: rgba(255,176,32,.16); border-color: rgba(255,176,32,.55); color: var(--amber); }
-    .play-stage {
-      position: relative; height: 260px; border-radius: 15px; overflow: hidden;
-      background:
-        linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px) 0 0 / 24px 24px,
-        linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px) 0 0 / 24px 24px,
-        rgba(7,10,15,.75);
-      border: 1px solid rgba(255,255,255,.07);
-      display: grid; place-items: center;
-    }
-    .play-hint { color: rgba(255,255,255,.28); font-size: 13px; letter-spacing: .5px; }
-    .mini-key {
-      position: absolute; padding: 10px 14px; border-radius: 10px; font-weight: 900; font-size: 14px;
-      background: linear-gradient(180deg, #2c3445, #1b2231); border: 1px solid rgba(255,255,255,.16);
-      box-shadow: 0 5px 0 rgba(0,0,0,.3); animation: miniPop 1.8s ease-out forwards;
-    }
-    .mini-key.mod { background: linear-gradient(180deg, #a76c10, #6b4307); border-color: rgba(255,176,32,.5); }
-    @keyframes miniPop {
-      0% { opacity: 0; transform: translateY(16px) scale(.7); }
-      15% { opacity: 1; transform: translateY(0) scale(1); }
-      75% { opacity: 1; }
-      100% { opacity: 0; transform: translateY(-12px) scale(1.05); }
-    }
-    .mini-ripple {
-      position: absolute; width: 20px; height: 20px; border-radius: 50%; border: 3px solid var(--amber);
-      animation: miniRipple 1.6s ease-out forwards;
-    }
-    .mini-ripple.cyan { border-color: var(--cyan); animation-delay: .25s; }
-    @keyframes miniRipple { 0% { opacity: 1; transform: scale(.4); } 100% { opacity: 0; transform: scale(5); } }
-    .mini-arrow {
-      position: absolute; font-size: 46px; font-weight: 900; color: var(--amber);
-      text-shadow: 0 0 24px rgba(255,176,32,.6); animation: miniArrow 1.6s ease-out forwards;
-    }
-    @keyframes miniArrow { 0% { opacity: 0; transform: translateY(18px); } 20% { opacity: 1; } 100% { opacity: 0; transform: translateY(-35px); } }
-    .mini-map { display: grid; grid-template-columns: repeat(10, 26px); gap: 5px; position: absolute; }
-    .mini-map i {
-      width: 26px; height: 24px; border-radius: 6px; background: rgba(255,255,255,.07);
-      border: 1px solid rgba(255,255,255,.1); animation: miniMap 1.8s ease-in-out forwards;
-    }
-    @keyframes miniMap { 0%, 100% { background: rgba(255,255,255,.07); } 30% { background: var(--amber); box-shadow: 0 0 18px rgba(255,176,32,.5); } }
+/* interactive */
+.tabs{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:18px}
+.tab{padding:9px 16px; border-radius:10px; border:1px solid var(--line); background:rgba(255,255,255,.04); color:var(--muted); font-size:13px; font-weight:700; cursor:pointer; transition:.2s}
+.tab:hover{color:var(--ink)}
+.tab.on{background:rgba(255,180,84,.14); border-color:rgba(255,180,84,.5); color:var(--amber)}
+.stage{position:relative; height:300px; border-radius:18px; overflow:hidden; border:1px solid var(--line); background:radial-gradient(420px 220px at 50% 20%,rgba(113,221,245,.08),transparent 70%),rgba(6,9,14,.8)}
+.stage::before{content:""; position:absolute; inset:0; background:linear-gradient(rgba(255,255,255,.022) 1px,transparent 1px) 0 0/24px 24px,linear-gradient(90deg,rgba(255,255,255,.022) 1px,transparent 1px) 0 0/24px 24px}
+.panel{position:absolute; inset:0; display:none; place-items:center}
+.panel.on{display:grid}
+.replay{position:absolute; left:50%; transform:translateX(-50%); bottom:16px; padding:7px 13px; border-radius:9px; border:1px solid var(--line); background:rgba(255,255,255,.05); color:var(--muted); font-size:11px; cursor:pointer; z-index:3}
+.replay:hover{color:var(--ink)}
+.demo-keys{display:flex; gap:12px}
+.demo-keys .k{animation:none; opacity:1}
+.playing .demo-keys .k{animation:miniPop 1.9s ease-out forwards}
+@keyframes miniPop{0%{opacity:0;transform:translateY(16px) scale(.7)}14%{opacity:1;transform:none}76%{opacity:1}100%{opacity:0;transform:translateY(-12px) scale(1.05)}}
+.demo-rip{position:relative; width:18px; height:18px}
+.demo-rip i{position:absolute; inset:0; border:3px solid var(--amber-2); border-radius:50%; opacity:0}
+.playing .demo-rip i{animation:miniRip 1.7s ease-out forwards}
+.playing .demo-rip i:nth-child(2){animation-delay:.28s; border-color:var(--cyan)}
+@keyframes miniRip{0%{opacity:1;transform:scale(.5)}100%{opacity:0;transform:scale(5)}}
+.demo-wheel{font-size:54px; font-weight:900; color:var(--amber); text-shadow:0 0 26px rgba(255,180,84,.6); opacity:0}
+.playing .demo-wheel{animation:miniWheel 1.8s ease-out forwards}
+@keyframes miniWheel{0%{opacity:0;transform:translateY(20px)}18%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-40px)}}
+.demo-map{display:grid; grid-template-columns:repeat(10,30px); gap:5px}
+.demo-map i{width:30px; height:26px; border-radius:6px; background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.08)}
+.playing .demo-map i{animation:miniMap 2s ease-in-out forwards}
+@keyframes miniMap{0%,100%{background:rgba(255,255,255,.06);box-shadow:none}28%{background:var(--amber);box-shadow:0 0 18px rgba(255,180,84,.5)}}
 
-    /* Split */
-    .split { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; align-items: start; }
-    .panel {
-      padding: 28px; border-radius: var(--radius); background: rgba(255,255,255,.035); border: 1px solid var(--border);
-    }
-    .panel h3 { margin: 0 0 14px; font-size: 20px; }
-    .panel p, .panel li { color: var(--muted); font-size: 14px; }
-    .panel ul { padding-left: 20px; margin: 0; }
-    .code {
-      margin-top: 14px; padding: 16px; border-radius: 12px; background: rgba(0,0,0,.3);
-      border: 1px solid var(--border); font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 13px;
-      overflow-x: auto; color: #d8e2ff;
-    }
+/* steps */
+.steps{display:grid; grid-template-columns:repeat(3,1fr); gap:18px; counter-reset:s}
+.step{position:relative; padding:28px 24px 24px; border-radius:var(--r); background:rgba(255,255,255,.03); border:1px solid var(--line)}
+.step::before{counter-increment:s; content:counter(s,decimal-leading-zero); display:block; font-size:12px; font-weight:900; color:var(--amber); letter-spacing:2px; margin-bottom:14px}
+.step h3{margin:0 0 8px; font-size:17px}
+.step p{margin:0; color:var(--muted); font-size:14px}
 
-    /* CTA */
-    .cta { text-align: center; padding: 76px 0 84px; }
-    .cta h2 { font-size: clamp(28px, 4vw, 44px); margin: 0 0 14px; letter-spacing: -1px; }
-    .cta p { color: var(--muted); margin: 0 auto 26px; max-width: 560px; }
-    footer { border-top: 1px solid var(--border); padding: 26px 0; color: var(--muted); font-size: 13px; text-align: center; }
+/* code + cta */
+.codegrid{display:grid; grid-template-columns:1fr 1fr; gap:18px}
+.codebox{padding:24px; border-radius:var(--r); background:rgba(0,0,0,.22); border:1px solid var(--line)}
+.codebox h3{margin:0 0 14px; font-size:16px}
+pre{margin:0; overflow-x:auto; font-family:ui-monospace,SFMono-Regular,Consolas,monospace; font-size:13px; color:#dbe4ff; line-height:1.8}
+.cta{position:relative; text-align:center; padding:84px 0; overflow:hidden}
+.cta-card{position:relative; padding:56px 24px; border-radius:26px; border:1px solid rgba(255,180,84,.22); background:radial-gradient(600px 260px at 50% 0%,rgba(255,180,84,.10),transparent 70%),rgba(255,255,255,.025)}
+.cta h2{font-size:clamp(28px,4vw,44px); letter-spacing:-1px; margin:0 0 14px}
+.cta p{color:var(--muted); margin:0 auto 26px; max-width:540px}
+footer{border-top:1px solid var(--line); padding:28px 0; color:var(--muted-2); font-size:12px; text-align:center}
 
-    @media (max-width: 860px) {
-      .hero { grid-template-columns: 1fr; gap: 36px; padding-top: 48px; }
-      .stats { grid-template-columns: repeat(2, 1fr); }
-      .split { grid-template-columns: 1fr; }
-      .nav-links { display: none; }
-    }
-  </style>
+.reveal{opacity:0; transform:translateY(18px); transition:opacity .7s ease,transform .7s ease}
+.reveal.in{opacity:1; transform:none}
+@media(max-width:900px){
+  .hero{grid-template-columns:1fr; gap:40px; padding-top:56px}
+  .app-body{grid-template-columns:40px 1fr}.inspector{display:none}
+  .span7,.span5,.span4{grid-column:span 12}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .steps,.codegrid{grid-template-columns:1fr}
+  .nav-links a:not(.nav-cta){display:none}
+}
+</style>
 </head>
 <body>
-  <header>
-    <div class="wrap nav">
-      <div class="brand"><div class="brand-mark">K</div>键显 <span>KeyDisplay</span></div>
-      <div class="nav-links">
-        <a href="#features">功能</a>
-        <a href="#demo">演示</a>
-        <a href="#start">开始使用</a>
-        <a href="https://github.com/okazaki112/KeyDisplay/issues">反馈</a>
-        <a class="nav-cta" href="https://github.com/okazaki112/KeyDisplay">GitHub</a>
-      </div>
-    </div>
-  </header>
+<div id="progress"></div>
+<header>
+  <div class="wrap nav">
+    <div class="brand"><div class="mark">K</div>键显 <em>KeyDisplay</em></div>
+    <nav class="nav-links">
+      <a href="#features">功能</a><a href="#demo">演示</a><a href="#start">开始使用</a>
+      <a href="https://github.com/okazaki112/KeyDisplay/issues">反馈</a>
+      <a class="nav-cta" href="https://github.com/okazaki112/KeyDisplay">GitHub</a>
+    </nav>
+  </div>
+</header>
 
-  <main>
-    <div class="wrap hero">
-      <div>
-        <span class="tag">Windows · 实时输入可视化</span>
-        <h1>让每一次按键<br><em>都看得见</em></h1>
-        <p>透明置顶、鼠标穿透的覆盖层，即时展示组合键、点击涟漪、滚轮方向与键盘视图。录教程、做直播、远程协作，一眼看清你的操作。</p>
-        <div class="actions">
-          <a class="btn btn-primary" href="https://github.com/okazaki112/KeyDisplay/releases">下载安装包</a>
-          <a class="btn btn-ghost" href="https://github.com/okazaki112/KeyDisplay">查看源码</a>
-        </div>
-        <div class="meta">
-          <span><b>100</b> 项单元测试</span>
-          <span><b>MIT</b> 开源许可</span>
-          <span><b>v1.0.11</b> 当前版本</span>
-        </div>
+<main>
+  <div class="wrap hero">
+    <div class="reveal">
+      <span class="pill"><i></i>Windows · 实时输入可视化</span>
+      <h1>让每一次按键<br><span class="grad">都看得见</span></h1>
+      <p class="lede">透明置顶、鼠标穿透的覆盖层，即时展示组合键、点击涟漪、滚轮方向与键盘视图。录教程、做直播、远程协作，一眼看清你的操作。</p>
+      <div class="actions">
+        <a class="btn btn-main" href="https://github.com/okazaki112/KeyDisplay/releases">下载安装包 <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <a class="btn btn-sub" href="https://github.com/okazaki112/KeyDisplay">查看源码</a>
       </div>
-
-      <div class="demo-window" aria-label="键显效果演示动画">
-        <div class="win-bar"><i class="dot"></i><i class="dot"></i><i class="dot"></i><span class="win-title">KeyDisplay · 透明覆盖层</span></div>
-        <div class="stage">
-          <span class="stage-label">Live preview</span>
-          <span class="live-badge">REC</span>
-          <div class="hero-keys">
-            <div class="key mod">Ctrl</div>
-            <div class="key mod">Alt</div>
-            <div class="key normal">K</div>
-          </div>
-          <div class="ripple"></div>
-          <div class="ripple two"></div>
-          <div class="wheel-arrow">↑</div>
-          <div class="kb-strip">
-            <i class="kb-key">A</i><i class="kb-key">S</i><i class="kb-key">D</i><i class="kb-key">F</i><i class="kb-key">K</i>
-          </div>
-        </div>
-      </div>
+      <div class="trust"><span><b>100</b> 项测试</span><span><b>MIT</b> 许可</span><span><b>v1.0.11</b> 当前版本</span></div>
     </div>
 
-    <div class="wrap stats">
-      <div class="stat"><b>12</b><span>套外观预设</span></div>
-      <div class="stat"><b>3</b><span>种显示模式</span></div>
-      <div class="stat"><b>0</b><span>输入内容留存</span></div>
-      <div class="stat"><b>1</b><span>个全局热键</span></div>
-    </div>
-
-    <section id="features">
-      <div class="wrap">
-        <div class="section-head">
-          <span class="eyebrow">Features</span>
-          <h2>为演示而生的细节</h2>
-          <p>每个动效和开关都围绕一个目标：让观众看清你按了什么，同时不打扰你的操作。</p>
+    <div class="app reveal" aria-label="键显产品界面演示">
+      <div class="app-inner">
+        <div class="app-bar">
+          <div class="dots"><i></i><i></i><i></i></div>
+          <span class="app-title">KeyDisplay · 教程录制中</span>
+          <span class="rec"><i></i>REC</span>
         </div>
-        <div class="grid">
-          <div class="card">
-            <div class="icon"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="3"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M8 14h8"/></svg></div>
-            <h3>键帽徽章流</h3>
-            <p>组合键合并展示，修饰键固定排序与独立配色，入场、滞留、淡出动画完整。</p>
+        <div class="app-body">
+          <div class="rail"><i></i><i class="on"></i><i></i><i></i><i></i></div>
+          <div class="canvas">
+            <div class="slide"><span>PRESENTATION</span><h3>把操作讲清楚</h3><p>透明覆盖层 · 鼠标穿透 · 实时响应</p></div>
+            <div class="combo"><div class="k mod">Ctrl</div><div class="k mod">Alt</div><div class="k">K</div></div>
+            <div class="rip"></div><div class="rip b"></div>
+            <div class="wheel">↑</div>
+            <div class="kbrow"><i>A</i><i>S</i><i>D</i><i>F</i><i>K</i><i>L</i><i>;</i></div>
           </div>
-          <div class="card">
-            <div class="icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8"/></svg></div>
-            <h3>鼠标动作</h3>
-            <p>点击圈、点击徽章、滚轮箭头动画、滚轮徽章，全部可以独立开关。</p>
-          </div>
-          <div class="card">
-            <div class="icon"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M6 13h12"/></svg></div>
-            <h3>全键盘视图</h3>
-            <p>完整或紧凑布局，按键实时高亮，左右 Shift 独立成格，布局可单独配置。</p>
-          </div>
-          <div class="card">
-            <div class="icon"><svg viewBox="0 0 24 24"><path d="M12 3l8 4v5c0 5-3.4 8.4-8 9-4.6-.6-8-4-8-9V7l8-4z"/><path d="M9 12l2 2 4-4"/></svg></div>
-            <h3>隐私优先</h3>
-            <p>只读取虚拟键码用于即时显示，不记录、不存储、不发送任何输入内容。</p>
-          </div>
-          <div class="card">
-            <div class="icon"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/><circle cx="19" cy="17" r="2"/></svg></div>
-            <h3>过滤与暂停</h3>
-            <p>仅组合键或全部按键、忽略清单、应用排除、全屏自动暂停与全局热键。</p>
-          </div>
-          <div class="card">
-            <div class="icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
-            <h3>即改即预览</h3>
-            <p>设置窗调整即时反映到覆盖层，满意后再保存；不喜欢的改动可直接放弃。</p>
+          <div class="inspector">
+            <h4>Behavior</h4>
+            <div class="opt"><span>点击涟漪</span><i class="switch on"></i></div>
+            <div class="opt"><span>滚轮动画</span><i class="switch on cy"></i></div>
+            <div class="opt"><span>点击徽章</span><i class="switch"></i></div>
+            <div class="opt"><span>停留时长</span></div>
+            <div class="range"><i style="width:62%"></i></div>
+            <h4>Theme</h4>
+            <div class="swatches"><i style="background:#ffb454"></i><i style="background:#71ddf5"></i><i style="background:#a98bff"></i><i style="background:#7ee2a8"></i></div>
           </div>
         </div>
-      </div>
-    </section>
-
-    <section id="demo">
-      <div class="wrap">
-        <div class="section-head">
-          <span class="eyebrow">Interactive</span>
-          <h2>亲手点一下看看</h2>
-          <p>下面是真实页面里的动画演示，点击按钮即可在演示区重现对应效果。</p>
+        <div class="timeline">
+          <div class="play">▶</div>
+          <div class="tracks"><div class="track"><i></i><div class="playhead"></div></div><div class="track"><i></i></div></div>
         </div>
-        <div class="playground">
-          <div class="play-top">
-            <button class="play-btn active" data-demo="combo">组合键</button>
-            <button class="play-btn" data-demo="click">鼠标点击</button>
-            <button class="play-btn" data-demo="wheel">滚轮动画</button>
-            <button class="play-btn" data-demo="map">键盘视图</button>
-          </div>
-          <div class="play-stage" id="play-stage"><span class="play-hint">点击上方按钮播放演示</span></div>
-        </div>
-      </div>
-    </section>
-
-    <section id="start">
-      <div class="wrap split">
-        <div class="panel">
-          <h3>三步开始</h3>
-          <ul>
-            <li>从 Releases 下载最新的 <code>KeyDisplay-&lt;版本&gt;.0-setup.exe</code>。</li>
-            <li>安装后启动，首次会弹出五步新手引导。</li>
-            <li>托盘图标可设置、预览、暂停或退出；默认热键 <b>Ctrl+Alt+B</b>。</li>
-          </ul>
-          <div class="code">Windows 10/11 x64<br>.NET 10 Desktop Runtime</div>
-        </div>
-        <div class="panel">
-          <h3>从源码构建</h3>
-          <div class="code">git clone https://github.com/okazaki112/KeyDisplay.git<br>cd KeyDisplay<br>dotnet build KeyDisplay.slnx -c Release<br>dotnet test tests/KeyDisplay.Core.Tests -c Release</div>
-          <p style="margin-top:14px">CI 会在每次推送时构建并测试；打 <code>v&lt;版本&gt;</code> 标签会自动生成安装包与 Release。</p>
-        </div>
-      </div>
-    </section>
-
-    <div class="wrap cta">
-      <h2>准备好让操作被看见了吗？</h2>
-      <p>开源、免费、可审计。下载安装包，或直接从源码开始。</p>
-      <div class="actions" style="justify-content:center">
-        <a class="btn btn-primary" href="https://github.com/okazaki112/KeyDisplay/releases">前往 Releases</a>
-        <a class="btn btn-ghost" href="https://github.com/okazaki112/KeyDisplay/stargazers">给项目点个 Star</a>
       </div>
     </div>
-  </main>
+  </div>
 
-  <footer>
-    <div class="wrap">MIT License © 2026 okazaki · <a href="https://github.com/okazaki112/KeyDisplay">github.com/okazaki112/KeyDisplay</a></div>
-  </footer>
+  <div class="wrap stats reveal">
+    <div><b>12</b><span>套外观预设</span></div><div><b>3</b><span>种显示模式</span></div>
+    <div><b>0</b><span>输入内容留存</span></div><div><b>1</b><span>全局暂停热键</span></div>
+  </div>
 
-  <script>
-    (function () {
-      var stage = document.getElementById('play-stage');
-      var buttons = document.querySelectorAll('.play-btn');
-      var timer = null;
+  <section id="features"><div class="wrap">
+    <div class="head reveal"><span class="eyebrow">Features</span><h2>为演示而生的细节</h2><p>每个动效和开关都围绕一个目标：让观众看清你按了什么，同时不打扰你的操作。</p></div>
+    <div class="bento">
+      <div class="card span7 reveal">
+        <div class="ic"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M6 13h12"/></svg></div>
+        <h3>键帽徽章流</h3><p>组合键合并展示，修饰键固定排序与独立配色，入场、滞留、淡出动画完整。</p>
+        <div class="keymap"><i>Esc</i><i>F1</i><i>F2</i><i>F3</i><i>F4</i><i>F5</i><i>F6</i><i>F7</i><i>F8</i><i>F9</i><i>F10</i><i>F11</i><i class="hot">Ctrl</i><i class="hot">Alt</i><i class="cy">K</i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      </div>
+      <div class="card span5 reveal">
+        <div class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8"/></svg></div>
+        <h3>鼠标动作</h3><p>点击圈、点击徽章、滚轮箭头动画、滚轮徽章，全部可以独立开关。</p>
+        <div class="settings"><div class="row"><span>点击涟漪</span><i class="switch on"></i></div><div class="row"><span>点击徽章</span><i class="switch"></i></div><div class="row"><span>滚轮动画</span><i class="switch on cy"></i></div></div>
+      </div>
+      <div class="card span4 reveal"><div class="ic"><svg viewBox="0 0 24 24"><path d="M12 3l8 4v5c0 5-3.4 8.4-8 9-4.6-.6-8-4-8-9V7l8-4z"/><path d="M9 12l2 2 4-4"/></svg></div><h3>隐私优先</h3><p>只读取虚拟键码用于即时显示，不记录、不存储、不发送任何输入内容。</p></div>
+      <div class="card span4 reveal"><div class="ic"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/><circle cx="19" cy="17" r="2"/></svg></div><h3>过滤与暂停</h3><p>仅组合键或全部按键、忽略清单、应用排除、全屏自动暂停与全局热键。</p></div>
+      <div class="card span4 reveal"><div class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div><h3>即改即预览</h3><p>设置窗调整即时反映到覆盖层，满意后再保存；不喜欢的改动可直接放弃。</p></div>
+    </div>
+  </div></section>
 
-      function clear() {
-        if (timer) { clearTimeout(timer); timer = null; }
-        stage.innerHTML = '';
-      }
+  <section id="demo"><div class="wrap">
+    <div class="head reveal"><span class="eyebrow">Interactive</span><h2>亲手点一下看看</h2><p>切换标签，在下方演示区重现对应的动效。导出的动画完全由页面自身绘制。</p></div>
+    <div class="reveal">
+      <div class="tabs">
+        <button class="tab on" data-t="keys">组合键</button><button class="tab" data-t="click">鼠标点击</button>
+        <button class="tab" data-t="wheel">滚轮动画</button><button class="tab" data-t="map">键盘视图</button>
+      </div>
+      <div class="stage" id="stage">
+        <div class="panel on" data-p="keys"><div class="demo-keys"><div class="k mod">Ctrl</div><div class="k mod">Alt</div><div class="k">K</div></div></div>
+        <div class="panel" data-p="click"><div class="demo-rip"><i></i><i></i></div></div>
+        <div class="panel" data-p="wheel"><div class="demo-wheel">↑</div></div>
+        <div class="panel" data-p="map"><div class="demo-map"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+        <button class="replay" id="replay">重新播放</button>
+      </div>
+    </div>
+  </div></section>
 
-      function add(el) { stage.appendChild(el); return el; }
+  <section id="start"><div class="wrap">
+    <div class="head reveal"><span class="eyebrow">Get started</span><h2>三步开始演示</h2><p>不需要配置，不需要学习成本。装上就能用。</p></div>
+    <div class="steps reveal">
+      <div class="step"><h3>下载安装</h3><p>从 Releases 获取最新安装包，一键安装，自动检查 .NET 10 桌面运行时。</p></div>
+      <div class="step"><h3>跟随引导</h3><p>首次启动弹出五步引导，选好锚点和外观，马上看到真实反馈。</p></div>
+      <div class="step"><h3>开始录制</h3><p>托盘可设置、预览、暂停或退出；默认热键 Ctrl+Alt+B 随时收起覆盖层。</p></div>
+    </div>
+    <div class="codegrid reveal" style="margin-top:18px">
+      <div class="codebox"><h3>从源码构建</h3><pre>git clone https://github.com/okazaki112/KeyDisplay.git
+cd KeyDisplay
+dotnet build KeyDisplay.slnx -c Release
+dotnet test tests/KeyDisplay.Core.Tests -c Release</pre></div>
+      <div class="codebox"><h3>自动化</h3><pre>CI: 每次推送构建 + 100 项测试
+Release: 打 v&lt;版本&gt; 标签
+  → 自动打包 + 生成 Release</pre></div>
+    </div>
+  </div></section>
 
-      function demoCombo() {
-        var labels = ['Ctrl', 'Alt', 'K'];
-        labels.forEach(function (label, i) {
-          var el = document.createElement('div');
-          el.className = 'mini-key' + (i < 2 ? ' mod' : '');
-          el.textContent = label;
-          el.style.left = (stage.clientWidth / 2 - 108 + i * 74) + 'px';
-          el.style.top = (stage.clientHeight / 2 - 22) + 'px';
-          el.style.animationDelay = (i * 0.18) + 's';
-          add(el);
-        });
-      }
+  <div class="wrap cta"><div class="cta-card reveal">
+    <h2>准备好让操作被看见了吗？</h2>
+    <p>开源、免费、可审计。下载安装包，或直接从源码开始。</p>
+    <div class="actions" style="justify-content:center">
+      <a class="btn btn-main" href="https://github.com/okazaki112/KeyDisplay/releases">前往 Releases</a>
+      <a class="btn btn-sub" href="https://github.com/okazaki112/KeyDisplay/stargazers">给项目点个 Star</a>
+    </div>
+  </div></div>
+</main>
 
-      function demoClick() {
-        ['', 'cyan'].forEach(function (cls, i) {
-          var el = document.createElement('div');
-          el.className = 'mini-ripple ' + cls;
-          el.style.left = (stage.clientWidth / 2 - 10) + 'px';
-          el.style.top = (stage.clientHeight / 2 - 10) + 'px';
-          el.style.animationDelay = (i * 0.25) + 's';
-          add(el);
-        });
-      }
+<footer><div class="wrap">MIT License © 2026 okazaki · <a href="https://github.com/okazaki112/KeyDisplay">github.com/okazaki112/KeyDisplay</a></div></footer>
 
-      function demoWheel() {
-        var el = document.createElement('div');
-        el.className = 'mini-arrow';
-        el.textContent = '↑';
-        el.style.left = (stage.clientWidth / 2 - 18) + 'px';
-        el.style.top = (stage.clientHeight / 2 - 28) + 'px';
-        add(el);
-      }
+<script>
+(function(){
+  var bar=document.getElementById('progress');
+  function progress(){var h=document.documentElement.scrollHeight-window.innerHeight; var p=h>0?window.scrollY/h*100:0; bar.style.width=p+'%';}
+  window.addEventListener('scroll',progress,{passive:true}); progress();
 
-      function demoMap() {
-        var map = document.createElement('div');
-        map.className = 'mini-map';
-        for (var i = 0; i < 30; i++) {
-          var key = document.createElement('i');
-          key.style.animationDelay = ((i % 10) * 0.06) + 's';
-          map.appendChild(key);
-        }
-        add(map);
-      }
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in'); io.unobserve(e.target);}});},{threshold:.12});
+  document.querySelectorAll('.reveal').forEach(function(el){io.observe(el);});
 
-      var demos = { combo: demoCombo, click: demoClick, wheel: demoWheel, map: demoMap };
-
-      buttons.forEach(function (btn) {
-        btn.addEventListener('click', function () {
-          clear();
-          buttons.forEach(function (b) { b.classList.remove('active'); });
-          btn.classList.add('active');
-          demos[btn.dataset.demo]();
-          timer = setTimeout(clear, 2400);
-        });
-      });
-
-      demoCombo();
-      timer = setTimeout(clear, 2400);
-    })();
-  </script>
+  var stage=document.getElementById('stage');
+  var tabs=document.querySelectorAll('.tab');
+  var panels=document.querySelectorAll('.panel');
+  function play(){
+    stage.classList.remove('playing'); void stage.offsetWidth; stage.classList.add('playing');
+  }
+  function activate(name){
+    tabs.forEach(function(t){t.classList.toggle('on',t.dataset.t===name);});
+    panels.forEach(function(p){p.classList.toggle('on',p.dataset.p===name);});
+    play();
+  }
+  tabs.forEach(function(t){t.addEventListener('click',function(){activate(t.dataset.t);});});
+  document.getElementById('replay').addEventListener('click',play);
+  play();
+})();
+</script>
 </body>
 </html>
