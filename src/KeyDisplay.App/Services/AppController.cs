@@ -155,6 +155,7 @@ public sealed class AppController : IDisposable
         _engine.ComboProduced += OnComboProduced;
 
         _keyboard = new KeyboardHookService();
+        _keyboard.SetTypingOptions(_settings.Typing);
         _keyboard.KeyEvent += e => _ui.BeginInvoke(() => HandleKey(e));
 
         _mouse = new MouseHookService();
@@ -271,6 +272,7 @@ public sealed class AppController : IDisposable
     private void HandleMouseButton(RawMouseButtonEvent e)
     {
         bool inj = AllowInjectedDebug ? false : e.Injected;
+        if (!inj) _keyboard?.NotifyPointerActivity(); // 点击通常已提交组词，复位组词态启发式
         // v1.0.11 F12：按下计数先更新，且不受 ShouldBlock 阻断。
         // 旧实现暂停/全屏期间抬键直接 return，计数残留 >0，恢复后每帧误判为拖拽；
         // 注入事件也不参与计数，与钩子层彻底解耦。
@@ -426,6 +428,7 @@ public sealed class AppController : IDisposable
         // 设置窗用旧 Clone 调 LivePreview 时，这个字段仍以 controller 当前值为准。
         next.GuideShown = _settings.GuideShown;
         _settings = next;
+        _keyboard?.SetTypingOptions(next.Typing); // 强制英文标点：即时生效（开关/排除应用）
         Overlay.ApplySettings(next);
         SyncFollowTimer(); // 1.0.5：跟随开关变化时启停轮询
         if (flagsChanged && _engine is not null)

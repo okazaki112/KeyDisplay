@@ -90,6 +90,20 @@ public partial class SettingsWindow : Window
             "键显 · 设置", MessageBoxButton.YesNoCancel, MessageBoxImage.Warning, MessageBoxResult.Cancel);
         if (ans == MessageBoxResult.Cancel) return false;
         if (ans == MessageBoxResult.Yes) OnSave(this, new RoutedEventArgs());
+        else if (ans == MessageBoxResult.No)
+        {
+            // 放弃草稿：把控制器从实时预览态恢复为已保存配置，避免输入改写/显示预览残留
+            try
+            {
+                var saved = _store.Load();
+                saved.ClampValues();
+                _c.UpdateSettings(saved);
+            }
+            catch (Exception ex)
+            {
+                Infrastructure.Diagnostics.SelfLog.Error("Settings", "放弃改动恢复配置失败", ex);
+            }
+        }
         _discardConfirmed = true;
         return true;
     }
@@ -977,8 +991,10 @@ public partial class SettingsWindow : Window
     {
         IgnoreList.Items.Clear();
         AppList.Items.Clear();
+        TypingAppList.Items.Clear();
         foreach (var s in _draft.Filter.IgnoreCombos) IgnoreList.Items.Add(s);
         foreach (var s in _draft.Filter.ExcludeApps) AppList.Items.Add(s);
+        foreach (var s in _draft.Typing.ExcludeApps) TypingAppList.Items.Add(s);
         UpdateListEmptyHints();
     }
 
@@ -987,6 +1003,7 @@ public partial class SettingsWindow : Window
     {
         IgnoreEmptyHint.Visibility = IgnoreList.Items.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
         AppEmptyHint.Visibility = AppList.Items.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+        TypingAppEmptyHint.Visibility = TypingAppList.Items.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
     }
 
     // ── 行工厂 ──
@@ -1061,6 +1078,8 @@ public partial class SettingsWindow : Window
         MapFullLayoutBox.IsChecked = _draft.Behavior.MapFullLayout;
         AutoStartBox.IsChecked = _draft.Integration.AutoStart;
         SilentBox.IsChecked = _draft.Integration.SilentStart;
+        ForceEnglishPunctuationBox.IsChecked = _draft.Typing.ForceEnglishPunctuation;
+        SkipDuringImeCompositionBox.IsChecked = _draft.Typing.SkipDuringImeComposition;
         HotkeyBox.Text = _draft.Integration.PauseHotkey;
         if ((int)_draft.Layout.Anchor is >= 0 and <= 8)
             _anchorButtons[(int)_draft.Layout.Anchor].IsChecked = true;
@@ -1144,6 +1163,9 @@ public partial class SettingsWindow : Window
         _draft.Integration.PauseHotkey = string.IsNullOrWhiteSpace(HotkeyBox.Text) ? _draft.Integration.PauseHotkey : HotkeyBox.Text.Trim();
         _draft.Filter.IgnoreCombos = IgnoreList.Items.Cast<object>().Select(o => o.ToString()!).ToList();
         _draft.Filter.ExcludeApps = AppList.Items.Cast<object>().Select(o => o.ToString()!).ToList();
+        _draft.Typing.ForceEnglishPunctuation = ForceEnglishPunctuationBox.IsChecked == true;
+        _draft.Typing.SkipDuringImeComposition = SkipDuringImeCompositionBox.IsChecked == true;
+        _draft.Typing.ExcludeApps = TypingAppList.Items.Cast<object>().Select(o => o.ToString()!).ToList();
     }
 
     private void OnSave(object sender, RoutedEventArgs e)
@@ -1185,6 +1207,7 @@ public partial class SettingsWindow : Window
         _draft = _store.Load();
         _draft.ClampValues();
         LoadValues();
+        BuildListsFromDraft();
         _c.UpdateSettings(_draft.Clone());
         _discardConfirmed = false;
         RefreshDirtyTitle();
@@ -1200,6 +1223,7 @@ public partial class SettingsWindow : Window
         _draft = AppSettings.CreateDefault();
         _draft.GuideShown = _store.Load().GuideShown; // v1.0.10 F03：恢复默认不应重新触发新手引导
         LoadValues();
+        BuildListsFromDraft();
         _c.UpdateSettings(_draft.Clone());
         RefreshDirtyTitle();
         SetStatus("已恢复默认（未保存；点『保存』写入）");
@@ -1264,6 +1288,7 @@ public partial class SettingsWindow : Window
         PanelBehavior.Visibility = tag == "behavior" ? Visibility.Visible : Visibility.Collapsed;
         PanelLayout.Visibility = tag == "layout" ? Visibility.Visible : Visibility.Collapsed;
         PanelFilter.Visibility = tag == "filter" ? Visibility.Visible : Visibility.Collapsed;
+        PanelTyping.Visibility = tag == "typing" ? Visibility.Visible : Visibility.Collapsed;
         PanelSystem.Visibility = tag == "system" ? Visibility.Visible : Visibility.Collapsed;
     }
 
@@ -1289,6 +1314,24 @@ public partial class SettingsWindow : Window
     private void OnAddApp(object sender, RoutedEventArgs e) => AddEntry(AppInput, AppList, v => _draft.Filter.ExcludeApps.Add(v));
 
     private void OnRemoveApp(object sender, RoutedEventArgs e) => RemoveEntry(AppList, _draft.Filter.ExcludeApps);
+
+    private void OnAddTypingApp(object sender, RoutedEventArgs e) => AddEntry(TypingAppInput, TypingAppList, v => _draft.Typing.ExcludeApps.Add(v));
+
+    private void OnRemoveTypingApp(object sender, RoutedEventArgs e) => RemoveEntry(TypingAppList, _draft.Typing.ExcludeApps);
+
+    private void OnGrabTypingForeground(object sender, RoutedEventArgs e)
+    {
+        string? name = _c.GetForegroundProcessHint();
+        if (string.IsNullOrEmpty(name))
+            SetStatus("取不到前台进程");
+        else
+            TypingAppInput.Text = name;
+    }
+
+    private void OnTypingAppInputKey(object sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.Enter) OnAddTypingApp(sender, new RoutedEventArgs());
+    }
 
     private void OnGrabForeground(object sender, RoutedEventArgs e)
     {

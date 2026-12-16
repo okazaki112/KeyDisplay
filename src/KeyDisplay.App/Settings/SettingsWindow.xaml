@@ -44,6 +44,7 @@
                 <RadioButton x:Name="NavBehavior" Style="{StaticResource NavTab}" Content="行为与动画" Checked="OnNavChanged" Tag="behavior"/>
                 <RadioButton x:Name="NavLayout" Style="{StaticResource NavTab}" Content="位置与布局" Checked="OnNavChanged" Tag="layout"/>
                 <RadioButton x:Name="NavFilter" Style="{StaticResource NavTab}" Content="过滤与隐私" Checked="OnNavChanged" Tag="filter"/>
+                <RadioButton x:Name="NavTyping" Style="{StaticResource NavTab}" Content="打字辅助" Checked="OnNavChanged" Tag="typing"/>
                 <RadioButton x:Name="NavSystem" Style="{StaticResource NavTab}" Content="系统与支持" Checked="OnNavChanged" Tag="system"/>
                 <Border Background="#FFF1F3F6" CornerRadius="10" Padding="14,12" Margin="0,18,0,0">
                     <StackPanel>
@@ -194,6 +195,72 @@
                                     <Button Content="移除选中项" Margin="0,8,0,0" HorizontalAlignment="Left" Click="OnRemoveApp"/>
                                 </StackPanel>
                             </Grid>
+                        </Border>
+                    </StackPanel>
+
+                    <!-- ─── 打字辅助 ─── -->
+                    <StackPanel x:Name="PanelTyping" Visibility="Collapsed">
+                        <Border Style="{StaticResource Card}">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource GroupTitle}" Text="强制英文标点" Margin="0,0,0,4"/>
+                                <TextBlock Style="{StaticResource HintText}" TextWrapping="Wrap"
+                                           Text="开启后，在中文输入法下按主键盘标点键（, . ; : ' &quot; [ ] \ / - = ` 与 Shift+数字）会直接输出英文标点；Ctrl/Alt/Win 组合键不受影响。"/>
+                                <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                                    <TextBlock Text="强制全局英文标点" Style="{StaticResource SettingLabel}" MinWidth="150"/>
+                                    <ToggleButton x:Name="ForceEnglishPunctuationBox" Style="{StaticResource SwitchToggle}"
+                                                  Checked="OnAnyChanged" Unchecked="OnAnyChanged"/>
+                                </StackPanel>
+                                <Border Background="#FFFFF4E5" CornerRadius="8" Padding="10,8" Margin="0,10,0,0">
+                                    <TextBlock Style="{StaticResource HintText}" TextWrapping="Wrap"
+                                               Text="注意：开启后会拦截标点键并用模拟按键重发英文标点（仅本机处理，不记录任何输入内容）。对以管理员身份运行的程序、部分游戏/终端可能不生效；遇到异常可随时关闭此开关，或按住 Ctrl/Alt/Win 临时绕过。"/>
+                                </Border>
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource Card}">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource GroupTitle}" Text="组词与兼容" Margin="0,0,0,4"/>
+                                <TextBlock Style="{StaticResource HintText}" TextWrapping="Wrap"
+                                           Text="默认在输入法组词中按标点时，先提交当前候选词再输出英文标点（与输入法自带标点提交行为一致）。组词中按 Shift+标点（? : &quot; 等）暂交给输入法处理，先按空格提交候选再按标点即可输出英文标点。若输入法用 ; ' , . 等键选词/翻页，可勾选下方兼容项，把组词中的标点全部交给输入法（可能输出中文标点）。"/>
+                                <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                                    <TextBlock Text="组词中不转换（兼容模式）" Style="{StaticResource SettingLabel}" MinWidth="150"/>
+                                    <ToggleButton x:Name="SkipDuringImeCompositionBox" Style="{StaticResource SwitchToggle}"
+                                                  Checked="OnAnyChanged" Unchecked="OnAnyChanged"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource Card}">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource GroupTitle}" Text="试打验证" Margin="0,0,0,4"/>
+                                <TextBlock Style="{StaticResource HintText}" TextWrapping="Wrap"
+                                           Text="先开启上方开关，再点下方输入框，用中文输入法敲 ，。；：？！“”【】《》 等，观察是否输出 ,.;:?!&quot;&quot;[]&lt;&gt;。此框仅用于本机验证，不保存内容。"/>
+                                <TextBox x:Name="TypingTestBox" Margin="0,8,0,0" Height="96" AcceptsReturn="True" TextWrapping="Wrap"
+                                         VerticalScrollBarVisibility="Auto" FontSize="16"
+                                         ToolTip="开启强制英文标点后，在此试打中文标点"/>
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource Card}">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource GroupTitle}" Text="排除的应用（进程名）" Margin="0,0,0,8"/>
+                                <TextBlock Style="{StaticResource HintText}" TextWrapping="Wrap" Margin="0,0,0,8"
+                                           Text="这些前台程序不参与标点转换（例如游戏、远程终端、需要中文标点的工具）。不含 .exe，不区分大小写。"/>
+                                <Grid Margin="0,0,0,8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBox x:Name="TypingAppInput" KeyDown="OnTypingAppInputKey" ToolTip="输入进程名，不含 .exe；回车即可添加"/>
+                                    <Button Grid.Column="1" Content="＋ 添加" Margin="8,0,0,0" Padding="12,7" Click="OnAddTypingApp"/>
+                                    <Button Grid.Column="2" Content="取当前窗口" Margin="6,0,0,0" Padding="10,7" Click="OnGrabTypingForeground" ToolTip="抓取当前前台窗口的进程名"/>
+                                </Grid>
+                                <Grid>
+                                    <ListBox x:Name="TypingAppList" Height="110" SelectionMode="Single"/>
+                                    <TextBlock x:Name="TypingAppEmptyHint" Text="暂无排除项 · 输入进程名或取当前窗口"
+                                               Style="{StaticResource HintText}" HorizontalAlignment="Center"
+                                               VerticalAlignment="Center" IsHitTestVisible="False"/>
+                                </Grid>
+                                <Button Content="移除选中项" Margin="0,8,0,0" HorizontalAlignment="Left" Click="OnRemoveTypingApp"/>
+                            </StackPanel>
                         </Border>
                     </StackPanel>
 

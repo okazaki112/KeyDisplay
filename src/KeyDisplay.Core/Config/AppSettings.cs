@@ -121,6 +121,17 @@ public sealed class IntegrationSettings
     public bool SilentStart { get; set; } = false;
 }
 
+/// <summary>打字辅助：强制英文标点（拦截主键盘标点键并注入 ASCII 标点）。</summary>
+public sealed class TypingSettings
+{
+    /// <summary>强制全局英文标点开关；默认关闭。</summary>
+    public bool ForceEnglishPunctuation { get; set; } = false;
+    /// <summary>输入法组词中不转换（兼容开关；默认 false=先空格提交候选再注入英文标点）。</summary>
+    public bool SkipDuringImeComposition { get; set; } = false;
+    /// <summary>不转换的前台进程名（不含 .exe，不区分大小写）。</summary>
+    public List<string> ExcludeApps { get; set; } = [];
+}
+
 /// <summary>配置根。单一事实源，UI/Infra 全部从这里取值。</summary>
 public sealed class AppSettings
 {
@@ -136,6 +147,8 @@ public sealed class AppSettings
     public FilterSettings Filter { get; set; } = new();
     [JsonPropertyName("system")]
     public IntegrationSettings Integration { get; set; } = new();
+    [JsonPropertyName("typing")]
+    public TypingSettings Typing { get; set; } = new();
 
     public static AppSettings CreateDefault() => new();
 
@@ -175,6 +188,7 @@ public sealed class AppSettings
 
         Filter.IgnoreCombos = CleanList(Filter.IgnoreCombos);
         Filter.ExcludeApps = CleanList(Filter.ExcludeApps);
+        Typing.ExcludeApps = CleanList(Typing.ExcludeApps);
         if (string.IsNullOrWhiteSpace(Integration.PauseHotkey)) Integration.PauseHotkey = "Ctrl+Alt+B";
         return;
     }
@@ -247,6 +261,12 @@ public sealed class AppSettings
         {
             AutoStart = Integration.AutoStart, PauseHotkey = Integration.PauseHotkey,
             SilentStart = Integration.SilentStart,
+        },
+        Typing = new TypingSettings
+        {
+            ForceEnglishPunctuation = Typing.ForceEnglishPunctuation,
+            SkipDuringImeComposition = Typing.SkipDuringImeComposition,
+            ExcludeApps = [.. Typing.ExcludeApps],
         },
     };
 }

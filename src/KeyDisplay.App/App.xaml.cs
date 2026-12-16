@@ -163,6 +163,16 @@ public partial class App : Application
         pause.Click += (_, _) => _controller?.TogglePause();
         menu.Items.Add(pause);
 
+        var punctuation = new MenuItem
+        {
+            Header = "强制英文标点",
+            IsCheckable = true,
+            IsChecked = _controller?.Settings.Typing.ForceEnglishPunctuation == true,
+            ToolTip = "中文输入法下把主键盘标点输出为英文标点（点击立即切换并保存）",
+        };
+        punctuation.Click += (_, _) => ToggleForceEnglishPunctuation();
+        menu.Items.Add(punctuation);
+
         var settings = new MenuItem { Header = "设置…" };
         settings.Click += (_, _) => ShowSettings();
         menu.Items.Add(settings);
@@ -183,6 +193,25 @@ public partial class App : Application
     }
 
     private void RebuildTrayMenu() { /* 菜单在每次弹出时重建，无需缓存失效 */ }
+
+    /// <summary>托盘快捷开关：立即生效并落盘（紧急关闭入口）。</summary>
+    private void ToggleForceEnglishPunctuation()
+    {
+        if (_controller is null || _store is null) return;
+        var next = _controller.Settings.Clone();
+        next.Typing.ForceEnglishPunctuation = !next.Typing.ForceEnglishPunctuation;
+        try
+        {
+            _store.Save(next);
+        }
+        catch (Exception ex)
+        {
+            SelfLog.Error("Typing", "保存强制英文标点开关失败", ex);
+        }
+        _controller.UpdateSettings(next);
+        _controller.Tray.ShowBalloon("强制英文标点",
+            next.Typing.ForceEnglishPunctuation ? "已开启：中文输入法下标点将输出英文标点。" : "已关闭：恢复输入法原有标点。");
+    }
 
     public void ShowSettings()
     {

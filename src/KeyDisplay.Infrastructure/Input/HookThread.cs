@@ -18,8 +18,11 @@ internal sealed class HookThread : IDisposable
     private IntPtr _hookHandle;
     private bool _installFailed;
 
-    /// <summary>回调入口（在钩子线程执行）。返回值 true=吞事件（本工具永不吞，恒 false）。</summary>
+    /// <summary>回调入口（在钩子线程执行）。返回值 true=吞掉该事件（不再 CallNextHookEx）。</summary>
     public Func<int, IntPtr, IntPtr, bool>? OnRawEvent { get; set; }
+
+    /// <summary>消息泵轮询间隔（ms）：默认 10；开启输入改写时降到 1 以降低钩子派发延迟。</summary>
+    public volatile int PollIntervalMs = 10;
 
     public bool IsInstalled { get; private set; }
     public string ThreadName { get; }
@@ -47,7 +50,8 @@ internal sealed class HookThread : IDisposable
         {
             try
             {
-                OnRawEvent?.Invoke(nCode, wParam, lParam);
+                if (OnRawEvent?.Invoke(nCode, wParam, lParam) == true)
+                    return (IntPtr)1; // 吞掉事件：不再交给后续钩子/目标窗口
             }
             catch (Exception ex)
             {
@@ -84,7 +88,7 @@ internal sealed class HookThread : IDisposable
             {
                 if (NativeImports.PeekMessageW(out _, IntPtr.Zero, 0, 0, NativeImports.PM_REMOVE))
                     continue; // LL 钩子不经 DispatchMessage，消费即走；线程消息一并排空
-                Thread.Sleep(10);
+                Thread.Sleep(PollIntervalMs);
             }
         }
         catch (Exception ex)
