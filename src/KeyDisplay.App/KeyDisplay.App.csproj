@@ -12,7 +12,7 @@
     <AssemblyName>KeyDisplay</AssemblyName>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <!-- 版本号单一事实源：仅此处维护，installer/README 由构建脚本读取 -->
-    <Version>1.0.11</Version>
+    <Version>1.0.12</Version>
     <AssemblyTitle>键显 KeyDisplay</AssemblyTitle>
     <Product>键显 KeyDisplay</Product>
     <Description>实时键鼠输入可视化覆盖层</Description>
