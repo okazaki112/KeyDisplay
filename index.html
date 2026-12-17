@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>键显 KeyDisplay — 让每一次按键都看得见</title>
-<meta name="description" content="键显 KeyDisplay：Windows 实时键鼠输入可视化工具，透明置顶覆盖层展示组合键、点击、滚轮与键盘视图。">
+<meta name="description" content="键显 KeyDisplay v1.0.12：Windows 实时键鼠输入可视化工具，透明置顶覆盖层展示组合键、点击、滚轮与键盘视图，并可选强制英文标点。">
 <style>
 :root{
   --bg:#080a0f; --surface:#10141d; --surface-2:#151b27; --surface-3:#1b2231;
@@ -145,7 +145,7 @@ section{padding:76px 0; border-top:1px solid var(--line)}
 .bento{display:grid; grid-template-columns:repeat(12,1fr); gap:16px}
 .card{position:relative; overflow:hidden; padding:26px; border-radius:var(--r); background:linear-gradient(160deg,rgba(27,34,49,.8),rgba(14,19,28,.92)); border:1px solid var(--line); transition:transform .2s,border-color .2s}
 .card:hover{transform:translateY(-4px); border-color:rgba(255,180,84,.3)}
-.span7{grid-column:span 7}.span5{grid-column:span 5}.span4{grid-column:span 4}
+.span7{grid-column:span 7}.span5{grid-column:span 5}.span4{grid-column:span 4}.span12{grid-column:span 12}
 .ic{width:40px; height:40px; border-radius:12px; display:grid; place-items:center; margin-bottom:16px; background:rgba(255,180,84,.10); border:1px solid rgba(255,180,84,.26); color:var(--amber)}
 .ic svg{width:20px; height:20px; stroke:currentColor; fill:none; stroke-width:1.8}
 .card h3{margin:0 0 8px; font-size:17px}
@@ -264,7 +264,7 @@ footer{border-top:1px solid var(--line); padding:28px 0; color:var(--muted-2); f
         <a class="btn btn-main" href="https://github.com/okazaki112/KeyDisplay/releases">下载安装包 <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
         <a class="btn btn-sub" href="https://github.com/okazaki112/KeyDisplay">查看源码</a>
       </div>
-      <div class="trust"><span><b>100</b> 项测试</span><span><b>MIT</b> 许可</span><span><b>v1.0.11</b> 当前版本</span></div>
+      <div class="trust"><span><b>149</b> 项测试</span><span><b>MIT</b> 许可</span><span><b>v1.0.12</b> 当前版本</span></div>
     </div>
 
     <div class="app reveal" aria-label="键显产品界面演示">
@@ -323,6 +323,9 @@ footer{border-top:1px solid var(--line); padding:28px 0; color:var(--muted-2); f
       <div class="card span4 reveal"><div class="ic"><svg viewBox="0 0 24 24"><path d="M12 3l8 4v5c0 5-3.4 8.4-8 9-4.6-.6-8-4-8-9V7l8-4z"/><path d="M9 12l2 2 4-4"/></svg></div><h3>隐私优先</h3><p>只读取虚拟键码用于即时显示，不记录、不存储、不发送任何输入内容。</p></div>
       <div class="card span4 reveal"><div class="ic"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/><circle cx="19" cy="17" r="2"/></svg></div><h3>过滤与暂停</h3><p>仅组合键或全部按键、忽略清单、应用排除、全屏自动暂停与全局热键。</p></div>
       <div class="card span4 reveal"><div class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div><h3>即改即预览</h3><p>设置窗调整即时反映到覆盖层，满意后再保存；不喜欢的改动可直接放弃。</p></div>
+      <div class="card span12 reveal"><div class="ic"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/><circle cx="19" cy="17" r="2"/></svg></div><h3>打字辅助 · 强制英文标点</h3><p>v1.0.12 新增：中文输入法下按主键盘标点键，键显拦截并重发对应英文标点；组词中先提交候选再输出。默认关闭，可按应用排除；Ctrl/Alt/Win 组合键不拦截。仅本机处理，不记录输入内容。</p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px;font-size:18px;font-weight:900"><span style="padding:8px 13px;border-radius:10px;border:1px solid var(--line-strong);color:var(--amber)">，。；：？！</span><span style="padding:8px 13px;color:var(--muted)">→</span><span style="padding:8px 13px;border-radius:10px;border:1px solid var(--line-strong);color:var(--cyan)">,.;:?!</span></div>
+      </div>
     </div>
   </div></section>
 
@@ -355,7 +358,7 @@ footer{border-top:1px solid var(--line); padding:28px 0; color:var(--muted-2); f
 cd KeyDisplay
 dotnet build KeyDisplay.slnx -c Release
 dotnet test tests/KeyDisplay.Core.Tests -c Release</pre></div>
-      <div class="codebox"><h3>自动化</h3><pre>CI: 每次推送构建 + 100 项测试
+      <div class="codebox"><h3>自动化</h3><pre>CI: 每次推送构建 + 149 项测试
 Release: 打 v&lt;版本&gt; 标签
   → 自动打包 + 生成 Release</pre></div>
     </div>
