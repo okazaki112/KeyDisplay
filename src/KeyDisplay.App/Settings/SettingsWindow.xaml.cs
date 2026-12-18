@@ -9,6 +9,7 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using KeyDisplay.Core.Config;
+using KeyDisplay.Core.Input;
 using KeyDisplay.Infrastructure.Integration;
 using KeyDisplay.Infrastructure.Persistence;
 using KeyDisplay.Infrastructure.Interop;
@@ -165,6 +166,7 @@ public partial class SettingsWindow : Window
         BuildAnchorGrid();
         BuildLayoutRows();
         BuildMapLayout();
+        BuildExcludedKeyPicker();
         BuildListsFromDraft();
 
         VersionText.Text = "键显 KeyDisplay v" + (System.Reflection.Assembly.GetExecutingAssembly().GetName().Version?.ToString(3) ?? "1.0.0");
@@ -987,14 +989,32 @@ public partial class SettingsWindow : Window
         AddSliderRow(LayoutRows, "徽章缩放", 40, 300, () => _draft.Layout.ScalePercent, v => _draft.Layout.ScalePercent = (int)v, v => ((int)v).ToString() + "%");
     }
 
+    /// <summary>排除键下拉候选：一次构建，选项 Tag 存物理 vk。</summary>
+    private void BuildExcludedKeyPicker()
+    {
+        ExcludedKeyPicker.Items.Clear();
+        foreach (int vk in PunctuationKeyMap.AllConvertibleVks)
+        {
+            ExcludedKeyPicker.Items.Add(new ComboBoxItem
+            {
+                Content = PunctuationKeyMap.GetKeyLabel(vk),
+                Tag = vk,
+            });
+        }
+        if (ExcludedKeyPicker.Items.Count > 0) ExcludedKeyPicker.SelectedIndex = 0;
+    }
+
     private void BuildListsFromDraft()
     {
         IgnoreList.Items.Clear();
         AppList.Items.Clear();
         TypingAppList.Items.Clear();
+        ExcludedKeyList.Items.Clear();
         foreach (var s in _draft.Filter.IgnoreCombos) IgnoreList.Items.Add(s);
         foreach (var s in _draft.Filter.ExcludeApps) AppList.Items.Add(s);
         foreach (var s in _draft.Typing.ExcludeApps) TypingAppList.Items.Add(s);
+        foreach (int vk in _draft.Typing.ExcludedKeys)
+            ExcludedKeyList.Items.Add(new ListBoxItem { Content = PunctuationKeyMap.GetKeyLabel(vk), Tag = vk });
         UpdateListEmptyHints();
     }
 
@@ -1004,6 +1024,7 @@ public partial class SettingsWindow : Window
         IgnoreEmptyHint.Visibility = IgnoreList.Items.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
         AppEmptyHint.Visibility = AppList.Items.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
         TypingAppEmptyHint.Visibility = TypingAppList.Items.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+        ExcludedKeyEmptyHint.Visibility = ExcludedKeyList.Items.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
     }
 
     // ── 行工厂 ──
@@ -1166,6 +1187,8 @@ public partial class SettingsWindow : Window
         _draft.Typing.ForceEnglishPunctuation = ForceEnglishPunctuationBox.IsChecked == true;
         _draft.Typing.SkipDuringImeComposition = SkipDuringImeCompositionBox.IsChecked == true;
         _draft.Typing.ExcludeApps = TypingAppList.Items.Cast<object>().Select(o => o.ToString()!).ToList();
+        _draft.Typing.ExcludedKeys = ExcludedKeyList.Items.Cast<ListBoxItem>()
+            .Select(i => (int)i.Tag).Distinct().ToList();
     }
 
     private void OnSave(object sender, RoutedEventArgs e)
@@ -1331,6 +1354,55 @@ public partial class SettingsWindow : Window
     private void OnTypingAppInputKey(object sender, KeyEventArgs e)
     {
         if (e.Key == Key.Enter) OnAddTypingApp(sender, new RoutedEventArgs());
+    }
+
+    // ── 排除的按键 ──
+    private bool AddExcludedVk(int vk, string label)
+    {
+        if (ExcludedKeyList.Items.Cast<ListBoxItem>().Any(i => (int)i.Tag == vk)) return false;
+        ExcludedKeyList.Items.Add(new ListBoxItem { Content = label, Tag = vk });
+        UpdateListEmptyHints();
+        LivePreview();
+        RefreshDirtyTitle();
+        return true;
+    }
+
+    private void OnAddExcludedKey(object sender, RoutedEventArgs e)
+    {
+        if (ExcludedKeyPicker.SelectedItem is not ComboBoxItem item || item.Tag is not int vk) return;
+        string label = PunctuationKeyMap.GetKeyLabel(vk);
+        SetStatus(AddExcludedVk(vk, label) ? "已放行按键：" + label + "（含其 Shift 态）" : "该按键已在放行列表");
+    }
+
+    private void OnRemoveExcludedKey(object sender, RoutedEventArgs e)
+    {
+        if (ExcludedKeyList.SelectedItem is not ListBoxItem item) { SetStatus("请先选中要移除的按键"); return; }
+        ExcludedKeyList.Items.Remove(item);
+        UpdateListEmptyHints();
+        LivePreview();
+        RefreshDirtyTitle();
+        SetStatus("已移除放行按键");
+    }
+
+    private void OnPresetPagingKeys(object sender, RoutedEventArgs e)
+    {
+        int added = PunctuationKeyMap.CommonPagingVks.Count(vk => AddExcludedVk(vk, PunctuationKeyMap.GetKeyLabel(vk)));
+        SetStatus(added > 0 ? $"已加入 {added} 个常见翻页键：= - [ ] , ." : "常见翻页键均已在放行列表");
+    }
+
+    private void OnPresetAllKeys(object sender, RoutedEventArgs e)
+    {
+        int added = PunctuationKeyMap.AllConvertibleVks.Count(vk => AddExcludedVk(vk, PunctuationKeyMap.GetKeyLabel(vk)));
+        SetStatus(added > 0 ? $"已放行 {added} 个可转换按键" : "全部可转换按键均已在放行列表");
+    }
+
+    private void OnClearExcludedKeys(object sender, RoutedEventArgs e)
+    {
+        ExcludedKeyList.Items.Clear();
+        UpdateListEmptyHints();
+        LivePreview();
+        RefreshDirtyTitle();
+        SetStatus("已清空排除按键");
     }
 
     private void OnGrabForeground(object sender, RoutedEventArgs e)

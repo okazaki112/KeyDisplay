@@ -220,7 +220,7 @@
                             <StackPanel>
                                 <TextBlock Style="{StaticResource GroupTitle}" Text="组词与兼容" Margin="0,0,0,4"/>
                                 <TextBlock Style="{StaticResource HintText}" TextWrapping="Wrap"
-                                           Text="默认在输入法组词中按标点时，先提交当前候选词再输出英文标点（与输入法自带标点提交行为一致）。组词中按 Shift+标点（? : &quot; 等）暂交给输入法处理，先按空格提交候选再按标点即可输出英文标点。若输入法用 ; ' , . 等键选词/翻页，可勾选下方兼容项，把组词中的标点全部交给输入法（可能输出中文标点）。"/>
+                                           Text="默认在输入法组词中按标点时，先提交当前候选词再输出英文标点（与输入法自带标点提交行为一致）。组词中按 Shift+标点（? : &quot; 等）暂交给输入法处理，先按空格提交候选再按标点即可输出英文标点。若输入法用 ; ' , . = - [ ] 等键选词/翻页，可勾选下方兼容项，把组词中的标点全部交给输入法（可能输出中文标点）；也可在下方「排除的按键」中只放行个别键，不影响其它标点的英文输出。"/>
                                 <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
                                     <TextBlock Text="组词中不转换（兼容模式）" Style="{StaticResource SettingLabel}" MinWidth="150"/>
                                     <ToggleButton x:Name="SkipDuringImeCompositionBox" Style="{StaticResource SwitchToggle}"
@@ -260,6 +260,30 @@
                                                VerticalAlignment="Center" IsHitTestVisible="False"/>
                                 </Grid>
                                 <Button Content="移除选中项" Margin="0,8,0,0" HorizontalAlignment="Left" Click="OnRemoveTypingApp"/>
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource Card}">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource GroupTitle}" Text="排除的按键" Margin="0,0,0,4"/>
+                                <TextBlock Style="{StaticResource HintText}" TextWrapping="Wrap" Margin="0,0,0,8"
+                                           Text="列出的按键永不转换为英文标点，原样交给输入法/系统处理。按物理键生效：如放行 = 会同时放行 Shift+=（+），不影响其它标点。适合修复翻页键冲突或个别键导致的输入法切换。"/>
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                                    <ComboBox x:Name="ExcludedKeyPicker" Width="120" VerticalAlignment="Center"/>
+                                    <Button Content="＋ 添加" Margin="8,0,0,0" Padding="12,7" Click="OnAddExcludedKey"/>
+                                    <Button Content="移除选中项" Margin="6,0,0,0" Padding="12,7" Click="OnRemoveExcludedKey"/>
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                                    <TextBlock Style="{StaticResource HintText}" Text="快捷预设：" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                    <Button Content="常见翻页键" Padding="10,6" Click="OnPresetPagingKeys" ToolTip="= - [ ] , ."/>
+                                    <Button Content="全部 Shift 符号" Margin="6,0,0,0" Padding="10,6" Click="OnPresetAllKeys" ToolTip="放行全部可转换按键（等价于关闭标点转换，但保留开关与其它设置）"/>
+                                    <Button Content="清空" Margin="6,0,0,0" Padding="10,6" Click="OnClearExcludedKeys"/>
+                                </StackPanel>
+                                <Grid>
+                                    <ListBox x:Name="ExcludedKeyList" Height="96" SelectionMode="Single"/>
+                                    <TextBlock x:Name="ExcludedKeyEmptyHint" Text="暂无排除项 · 所有标点键均参与转换"
+                                               Style="{StaticResource HintText}" HorizontalAlignment="Center"
+                                               VerticalAlignment="Center" IsHitTestVisible="False"/>
+                                </Grid>
                             </StackPanel>
                         </Border>
                     </StackPanel>

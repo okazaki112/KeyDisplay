@@ -1,4 +1,5 @@
 using System.Text.Json.Serialization;
+using KeyDisplay.Core.Input;
 
 namespace KeyDisplay.Core.Config;
 
@@ -130,6 +131,12 @@ public sealed class TypingSettings
     public bool SkipDuringImeComposition { get; set; } = false;
     /// <summary>不转换的前台进程名（不含 .exe，不区分大小写）。</summary>
     public List<string> ExcludeApps { get; set; } = [];
+    /// <summary>
+    /// 永远放行的物理虚拟键码（vk）：这些键不参与强制英文标点，交给输入法/系统原样处理。
+    /// 按物理键而非输出字符语义——同一 vk 的所有 Shift 状态一并放行。
+    /// 默认空列表＝保持原有行为。
+    /// </summary>
+    public List<int> ExcludedKeys { get; set; } = [];
 }
 
 /// <summary>配置根。单一事实源，UI/Infra 全部从这里取值。</summary>
@@ -189,6 +196,7 @@ public sealed class AppSettings
         Filter.IgnoreCombos = CleanList(Filter.IgnoreCombos);
         Filter.ExcludeApps = CleanList(Filter.ExcludeApps);
         Typing.ExcludeApps = CleanList(Typing.ExcludeApps);
+        Typing.ExcludedKeys = CleanVks(Typing.ExcludedKeys);
         if (string.IsNullOrWhiteSpace(Integration.PauseHotkey)) Integration.PauseHotkey = "Ctrl+Alt+B";
         return;
     }
@@ -196,6 +204,18 @@ public sealed class AppSettings
     // 本地函数不能重载，抬为类级工具
     private static int ClampOr(int v, int min, int max, int dflt) => v < min || v > max ? dflt : v;
     private static double ClampOr(double v, double min, double max, double dflt) => v < min || v > max ? dflt : v;
+
+    /// <summary>清洗 vk 列表：仅保留可转换的标点/数字键，去重，保持输入顺序。</summary>
+    private static List<int> CleanVks(List<int> src)
+    {
+        var seen = new HashSet<int>();
+        var result = new List<int>(src.Count);
+        foreach (int vk in src)
+        {
+            if (PunctuationKeyMap.IsConvertibleVk(vk) && seen.Add(vk)) result.Add(vk);
+        }
+        return result;
+    }
 
     private static List<string> CleanList(List<string> src)
     {
@@ -267,6 +287,7 @@ public sealed class AppSettings
             ForceEnglishPunctuation = Typing.ForceEnglishPunctuation,
             SkipDuringImeComposition = Typing.SkipDuringImeComposition,
             ExcludeApps = [.. Typing.ExcludeApps],
+            ExcludedKeys = [.. Typing.ExcludedKeys],
         },
     };
 }

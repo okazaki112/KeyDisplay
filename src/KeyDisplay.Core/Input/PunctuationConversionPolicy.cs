@@ -30,6 +30,8 @@ public readonly record struct PunctuationConversionContext
     public bool ComposingLikely { get; init; }
     /// <summary>兼容开关：组词中直接放行（交给输入法，可能输出中文标点）。</summary>
     public bool SkipDuringComposition { get; init; }
+    /// <summary>该物理键被用户列入排除表：永不转换，放行原键。</summary>
+    public bool KeyExcluded { get; init; }
 }
 
 /// <summary>
@@ -55,7 +57,8 @@ public sealed class PunctuationConversionPolicy
         if (!ctx.Enabled)
             return already ? PunctuationDecision.SwallowOnly : PunctuationDecision.Pass;
 
-        bool canConvert = !ctx.Ctrl && !ctx.Alt && !ctx.Win
+        bool canConvert = !ctx.KeyExcluded
+                          && !ctx.Ctrl && !ctx.Alt && !ctx.Win
                           && ctx.LayoutSupported
                           && !ctx.Excluded
                           && !(ctx.TargetElevated && !ctx.CurrentProcessElevated)

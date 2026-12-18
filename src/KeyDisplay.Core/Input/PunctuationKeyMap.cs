@@ -12,6 +12,34 @@ public static class PunctuationKeyMap
         or VKey.Oem2 or VKey.Oem3 or VKey.Oem4 or VKey.Oem5 or VKey.Oem6 or VKey.Oem7
         or VKey.Oem102;
 
+    /// <summary>是否为本模块可转换的按键（标点键 + Shift+数字行）；供排除表清洗与候选枚举。</summary>
+    public static bool IsConvertibleVk(int vk) => IsPunctuationKey(vk) || vk is >= 0x30 and <= 0x39;
+
+    /// <summary>全部可转换 vk，按 US 键盘顺序；供设置页预设「全部」候选。</summary>
+    public static IReadOnlyList<int> AllConvertibleVks { get; } = new[]
+    {
+        0x30, 0x31, 0x32, 0x33, 0x34, 0x35, 0x36, 0x37, 0x38, 0x39,
+        VKey.OemMinus, VKey.OemPlus, VKey.Oem4, VKey.Oem6, VKey.Oem5,
+        VKey.Oem1, VKey.Oem7, VKey.OemComma, VKey.OemPeriod, VKey.Oem2,
+        VKey.Oem3, VKey.Oem102,
+    };
+
+    /// <summary>常见翻页键预设：= - [ ] , .（覆盖主流中文输入法翻页键位）。</summary>
+    public static IReadOnlyList<int> CommonPagingVks { get; } = new[]
+    {
+        VKey.OemPlus, VKey.OemMinus, VKey.Oem4, VKey.Oem6, VKey.OemComma, VKey.OemPeriod,
+    };
+
+    /// <summary>取按键在 US 布局的显示标签（无 Shift 态），供设置页列表呈现。</summary>
+    public static string GetKeyLabel(int vk) => vk switch
+    {
+        VKey.Oem1 => ";", VKey.OemPlus => "=", VKey.OemComma => ",", VKey.OemMinus => "-",
+        VKey.OemPeriod => ".", VKey.Oem2 => "/", VKey.Oem3 => "`", VKey.Oem4 => "[",
+        VKey.Oem5 => "\\", VKey.Oem6 => "]", VKey.Oem7 => "'", VKey.Oem102 => "\\",
+        >= 0x30 and <= 0x39 => ((char)vk).ToString(),
+        _ => $"VK({vk:X2})",
+    };
+
     /// <summary>
     /// 取该键在 US 布局下的 ASCII 标点；Shift+数字行映射为 !@#$%^&*()，无 Shift 数字不映射。
     /// </summary>

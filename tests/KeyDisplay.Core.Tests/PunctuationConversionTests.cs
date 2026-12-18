@@ -68,6 +68,20 @@ public class PunctuationKeyMapTests
         Assert.False(PunctuationKeyMap.IsPunctuationKey(0x31)); // 数字行
         Assert.False(PunctuationKeyMap.IsPunctuationKey(VKey.K));
     }
+
+    [Fact]
+    public void ExcludedKeySets_AreConvertibleAndLabeled()
+    {
+        Assert.True(PunctuationKeyMap.IsConvertibleVk(VKey.OemPlus));
+        Assert.True(PunctuationKeyMap.IsConvertibleVk(0x31));
+        Assert.False(PunctuationKeyMap.IsConvertibleVk(VKey.K));
+        Assert.Equal(22, PunctuationKeyMap.AllConvertibleVks.Count);
+        Assert.Equal(PunctuationKeyMap.AllConvertibleVks.Count, PunctuationKeyMap.AllConvertibleVks.Distinct().Count());
+        Assert.Equal("=", PunctuationKeyMap.GetKeyLabel(VKey.OemPlus));
+        Assert.Equal("1", PunctuationKeyMap.GetKeyLabel(0x31));
+        Assert.All(PunctuationKeyMap.CommonPagingVks, vk => Assert.Contains(vk, PunctuationKeyMap.AllConvertibleVks));
+        Assert.Equal(6, PunctuationKeyMap.CommonPagingVks.Count);
+    }
 }
 
 public class PunctuationConversionPolicyTests
@@ -76,13 +90,15 @@ public class PunctuationConversionPolicyTests
         bool enabled = true, bool injected = false, bool shift = false,
         bool ctrl = false, bool alt = false, bool win = false,
         bool layout = true, bool targetElevated = false, bool selfElevated = false,
-        bool excluded = false, bool composing = false, bool skipComposing = false) => new()
+        bool excluded = false, bool composing = false, bool skipComposing = false,
+        bool keyExcluded = false) => new()
     {
         Enabled = enabled, Injected = injected, Shift = shift,
         Ctrl = ctrl, Alt = alt, Win = win,
         LayoutSupported = layout, TargetElevated = targetElevated,
         CurrentProcessElevated = selfElevated, Excluded = excluded,
         ComposingLikely = composing, SkipDuringComposition = skipComposing,
+        KeyExcluded = keyExcluded,
     };
 
     [Fact]
@@ -192,6 +208,24 @@ public class PunctuationConversionPolicyTests
     }
 
     [Fact]
+    public void KeyExcluded_PassesBothShiftStates()
+    {
+        var p = new PunctuationConversionPolicy();
+        Assert.Equal(PunctuationDecision.Pass, p.OnKeyDown(VKey.OemPlus, Ctx(keyExcluded: true), out _));
+        Assert.Equal(PunctuationDecision.Pass, p.OnKeyDown(VKey.OemPlus, Ctx(shift: true, keyExcluded: true), out _));
+        // 非排除键仍正常转换，证明排除是按键级而非全局关闭
+        Assert.Equal(PunctuationDecision.Inject, p.OnKeyDown(VKey.OemComma, Ctx(), out char ch));
+        Assert.Equal(',', ch);
+    }
+
+    [Fact]
+    public void KeyExcluded_UnmappedDigitStillPasses()
+    {
+        var p = new PunctuationConversionPolicy();
+        Assert.Equal(PunctuationDecision.Pass, p.OnKeyDown(0x31, Ctx(shift: true, keyExcluded: true), out _));
+    }
+
+    [Fact]
     public void UnmappedKey_PassThrough()
     {
         var p = new PunctuationConversionPolicy();
@@ -267,5 +301,43 @@ public class TypingSettingsTests
         s.ClampValues();
         Assert.Single(s.Typing.ExcludeApps);
         Assert.Equal("Game", s.Typing.ExcludeApps[0]);
+    }
+
+    [Fact]
+    public void ClampValues_CleansExcludedKeys()
+    {
+        var s = AppSettings.CreateDefault();
+        s.Typing.ExcludedKeys.AddRange([VKey.OemPlus, 0x31, VKey.OemPlus, VKey.K, 9999]);
+        s.ClampValues();
+        Assert.Equal([VKey.OemPlus, 0x31], s.Typing.ExcludedKeys);
+    }
+
+    [Fact]
+    public void Clone_CopiesExcludedKeys_Deeply()
+    {
+        var s = AppSettings.CreateDefault();
+        s.Typing.ExcludedKeys.Add(VKey.OemPlus);
+        var c = s.Clone();
+        Assert.Equal([VKey.OemPlus], c.Typing.ExcludedKeys);
+        c.Typing.ExcludedKeys.Add(VKey.OemComma);
+        Assert.Single(s.Typing.ExcludedKeys);
+    }
+
+    [Fact]
+    public void JsonRoundTrip_PreservesExcludedKeys()
+    {
+        var s = AppSettings.CreateDefault();
+        s.Typing.ExcludedKeys.AddRange([VKey.OemPlus, 0x31]);
+        string json = JsonSerializer.Serialize(s);
+        var back = JsonSerializer.Deserialize<AppSettings>(json)!;
+        Assert.Equal([VKey.OemPlus, 0x31], back.Typing.ExcludedKeys);
+    }
+
+    [Fact]
+    public void LegacyJson_WithoutExcludedKeys_UsesEmpty()
+    {
+        var back = JsonSerializer.Deserialize<AppSettings>("{\"SchemaVersion\":2}")!;
+        Assert.NotNull(back.Typing.ExcludedKeys);
+        Assert.Empty(back.Typing.ExcludedKeys);
     }
 }

@@ -19,9 +19,9 @@ namespace KeyDisplay.Infrastructure.Input;
 /// </summary>
 internal sealed class PunctuationInterceptor
 {
-    private sealed record Options(bool Enabled, bool SkipDuringComposition, string[] ExcludeApps);
+    private sealed record Options(bool Enabled, bool SkipDuringComposition, string[] ExcludeApps, HashSet<int> ExcludedKeys);
 
-    private static readonly Options Disabled = new(false, false, []);
+    private static readonly Options Disabled = new(false, false, [], []);
 
     /// <summary>自动化测试专用（与 AppController.AllowInjectedDebug 同口径）：把注入键当作真实按键处理。</summary>
     private static readonly bool TreatInjectedAsReal =
@@ -78,7 +78,8 @@ internal sealed class PunctuationInterceptor
         Volatile.Write(ref _options, new Options(
             settings.ForceEnglishPunctuation,
             settings.SkipDuringImeComposition,
-            settings.ExcludeApps.ToArray()));
+            settings.ExcludeApps.ToArray(),
+            settings.ExcludedKeys.ToHashSet()));
         _invalidateForeground = true;
         if (!settings.ForceEnglishPunctuation) _composingLikely = false;
     }
@@ -159,6 +160,7 @@ internal sealed class PunctuationInterceptor
             Excluded = excluded,
             ComposingLikely = _composingLikely,
             SkipDuringComposition = opt.SkipDuringComposition,
+            KeyExcluded = opt.ExcludedKeys.Contains(vk),
         };
         var decision = _policy.OnKeyDown(vk, ctx, out char ascii);
         if (isPunct && !(ctrl || alt || win)) _composingLikely = false;
